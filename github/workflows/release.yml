@@ -1,0 +1,107 @@
+name: Build XPI
+
+# Builds the XPI with the exact recipe documented in the README
+# ("Building from source"), names it after the manifest version and attaches
+# it — together with its SHA-256 checksum file — to the GitHub release.
+#
+#   mailsweep-v<version>.xpi
+#   mailsweep-v<version>.xpi.sha256.txt
+#
+# Triggers:
+#  - pushing a tag v*            -> builds and attaches to the release
+#  - workflow_dispatch (manual)  -> build-only sanity run, no release upload
+#
+# Deliberately NO "release: published" trigger: creating a release with a new
+# tag fires BOTH the tag-push and the release events, and both runs would
+# build the XPI and race to upload the same two asset names. One event, one
+# build, one upload. The build is deterministic (fixed mtimes, sorted file
+# list), so rebuilding the same commit reproduces the exact same bytes.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read version from manifest.json
+        id: version
+        run: echo "version=$(jq -r .version manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag matches manifest version
+        if: github.ref_type == 'tag'
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$TAG_VERSION" != "${{ steps.version.outputs.version }}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match the version in manifest.json (v${{ steps.version.outputs.version }}). Bump manifest.json or fix the tag."
+            exit 1
+          fi
+
+      - name: Sanity checks (syntax + locale parity + behavior tests)
+        run: |
+          # Syntax-check every JS file with node.
+          find . -path ./.git -prune -o \( -name '*.js' -o -name '*.mjs' \) -print \
+            | grep -v test-page \
+            | while read -r f; do node --check "$f"; done
+          # Every locale must expose exactly the en-US key set.
+          python3 - <<'EOF'
+          import json, os, sys
+          root = "_locales"
+          enus = set(json.load(open(f"{root}/en-US/messages.json")))
+          for loc in sorted(os.listdir(root)):
+              other = set(json.load(open(f"{root}/{loc}/messages.json")))
+              if other != enus:
+                  sys.exit(f"locale {loc} differs from en-US: "
+                           f"missing={enus - other} extra={other - enus}")
+          print(f"locale parity OK across {len(os.listdir(root))} locales")
+          EOF
+          # Behavior tests against a stubbed browser API (no Thunderbird).
+          node test/smoke.test.mjs
+          # Experiment sandbox rules: shared scope + no gre-module imports.
+          node test/experiment-scope.test.mjs
+          # Release readiness: version stamp ↔ CHANGELOG, manifest files,
+          # icons, locale parity, referenced i18n keys.
+          node test/release.test.mjs
+
+      - name: Build XPI and SHA-256 checksum
+        run: |
+          XPI="mailsweep-v${{ steps.version.outputs.version }}.xpi"
+          # Same file set as the documented manual build (no README/
+          # CHANGELOG/LICENSE — those are for humans, not Thunderbird; and
+          # no test/ artifacts).
+          # Fixed mtimes + sorted file list -> byte-identical XPI for the
+          # same sources, so the checksum matches any rebuild.
+          find manifest.json background.js _locales api modules options icons \
+            -exec touch -d '@946684800' {} +
+          zip -X "$XPI" manifest.json background.js \
+            $(find _locales api modules options icons -type f \
+              | grep -v 'test-page' | sort)
+          sha256sum "$XPI" > "$XPI.sha256.txt"
+          echo "Built ${XPI}:"
+          cat "$XPI.sha256.txt"
+
+      - name: Upload build artifact (manual runs only)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: xpi
+          path: |
+            mailsweep-v*.xpi
+            mailsweep-v*.xpi.sha256.txt
+
+      - name: Attach XPI + checksum to the release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            mailsweep-v*.xpi
+            mailsweep-v*.xpi.sha256.txt

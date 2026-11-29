@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "Leert die Papierkorb- und Spam-Ordner mehrerer Konten und komprimiert Ordner – manuell, pro Konto oder nach Zeitplan."
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep – Konten jetzt leeren"
+  },
+  "commandPurgeNow": {
+    "message": "Konten jetzt leeren (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "Konten jetzt leeren"
+  },
+  "menuTimerInterval": {
+    "message": "Intervall-Timer"
+  },
+  "menuTimerDaily": {
+    "message": "Täglicher Timer"
+  },
+  "menuSettings": {
+    "message": "Einstellungen"
+  },
+  "menuFolderPane": {
+    "message": "Dieses Konto leeren"
+  },
+  "confirmSingleTitle": {
+    "message": "Dieses Konto leeren?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: Papierkorb leeren $TRASH$ · Spam leeren $JUNK$ · Ordner komprimieren $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "Konten jetzt leeren?"
+  },
+  "confirmMultiBody": {
+    "message": "Papierkorb leeren von:$TRASH$\n\nSpam leeren von:$JUNK$\n\nKomprimieren:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "Ja"
+  },
+  "no": {
+    "message": "Nein"
+  },
+  "compactWhole": {
+    "message": "(gesamtes Konto)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep abgeschlossen"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ Konto/Konten · $JUNK$ Spam- und $TRASH$ Papierkorb-Nachrichten gelöscht · $SIZE$ freigegeben · Dauer: $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep – Fehler aufgetreten"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "MailSweep-Einstellungen"
+  },
+  "tabSingle": {
+    "message": "Schnell leeren"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "Zeitplan"
+  },
+  "tabSettings": {
+    "message": "Allgemein"
+  },
+  "tabStats": {
+    "message": "Statistik"
+  },
+  "introSingle": {
+    "message": "Schnell leeren wirkt auf das Konto, das Sie im Ordnerbereich rechts anklicken."
+  },
+  "optTrash": {
+    "message": "Papierkorb leeren"
+  },
+  "optJunk": {
+    "message": "Spam leeren"
+  },
+  "optCompact": {
+    "message": "Ordner komprimieren"
+  },
+  "legendEmptied": {
+    "message": "Zu leerende Konten"
+  },
+  "colAccount": {
+    "message": "Konto"
+  },
+  "colTrash": {
+    "message": "Papierkorb"
+  },
+  "colJunk": {
+    "message": "Spam"
+  },
+  "btnTrashSelectAll": {
+    "message": "Papierkorb: alle"
+  },
+  "btnTrashClear": {
+    "message": "Papierkorb: keine"
+  },
+  "btnJunkSelectAll": {
+    "message": "Spam: alle"
+  },
+  "btnJunkClear": {
+    "message": "Spam: keine"
+  },
+  "legendCompact": {
+    "message": "Zu komprimierende Ordner"
+  },
+  "labelCompactPicker": {
+    "message": "Ordner wählen – die Kontoebene komprimiert das gesamte Konto:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "Ordner auswählen…"
+  },
+  "btnCompactAdd": {
+    "message": "Hinzufügen"
+  },
+  "btnCompactRemove": {
+    "message": "Entfernen"
+  },
+  "btnCompactAddAll": {
+    "message": "Alle Konten hinzufügen"
+  },
+  "btnCompactRemoveAll": {
+    "message": "Alle entfernen"
+  },
+  "btnRunNow": {
+    "message": "Jetzt leeren"
+  },
+  "btnRunNowRunning": {
+    "message": "Wird geleert…"
+  },
+  "timerIntervalEnable": {
+    "message": "Nach Intervall ausführen"
+  },
+  "timerStartupLabel": {
+    "message": "Erste Ausführung, Minuten nach Start von Thunderbird:"
+  },
+  "timerLoopLabel": {
+    "message": "Danach alle (Minuten) wiederholen:"
+  },
+  "timerIntervalHint": {
+    "message": "0 = aus. Beide Felder kombinierbar: Die erste Ausführung wartet auf die Startverzögerung, danach Wiederholung im Intervall."
+  },
+  "timerAbsoluteEnable": {
+    "message": "Einmal täglich ausführen um"
+  },
+  "timerAbsoluteHint": {
+    "message": "War Thunderbird zu dieser Zeit geschlossen, erfolgt die Leerung bei der ersten Gelegenheit nach dem Start."
+  },
+  "settingsSingleCaption": {
+    "message": "Schnell leeren"
+  },
+  "settingsSingleConfirm": {
+    "message": "Vor dem Leeren nachfragen"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "Vor dem Leeren nachfragen"
+  },
+  "settingsGeneralCaption": {
+    "message": "Benachrichtigungen"
+  },
+  "optNotifySummary": {
+    "message": "Nach jeder Leerung eine Zusammenfassung anzeigen"
+  },
+  "optNotifyErrors": {
+    "message": "Bei Fehlern während einer Leerung benachrichtigen"
+  },
+  "settingsDataCaption": {
+    "message": "Sicherung der Einstellungen"
+  },
+  "btnExport": {
+    "message": "Einstellungen exportieren (JSON)"
+  },
+  "btnImport": {
+    "message": "Einstellungen importieren (JSON)"
+  },
+  "importOk": {
+    "message": "Einstellungen importiert."
+  },
+  "importErr": {
+    "message": "Import fehlgeschlagen: keine gültige MailSweep-Einstellungsdatei."
+  },
+  "statsNoRuns": {
+    "message": "Noch keine Leerung ausgeführt."
+  },
+  "statsLast": {
+    "message": "Letzte Leerung"
+  },
+  "statFinished": {
+    "message": "Abgeschlossen"
+  },
+  "statDuration": {
+    "message": "Dauer"
+  },
+  "statAccounts": {
+    "message": "Konten"
+  },
+  "statJunk": {
+    "message": "Gelöschte Spam-Nachrichten"
+  },
+  "statTrash": {
+    "message": "Gelöschte Papierkorb-Nachrichten"
+  },
+  "statBytes": {
+    "message": "Freigegebener Speicherplatz"
+  },
+  "statErrors": {
+    "message": "Fehler"
+  },
+  "statsTotals": {
+    "message": "Gesamtsummen"
+  },
+  "statRuns": {
+    "message": "Abgeschlossene Leerungen"
+  },
+  "statMessages": {
+    "message": "Gelöschte Nachrichten"
+  },
+  "statsTableCaption": {
+    "message": "Kontodetails der letzten Leerung"
+  },
+  "colAccountName": {
+    "message": "Konto"
+  },
+  "colCompacted": {
+    "message": "Komprimierte Ordner"
+  },
+  "btnResetStats": {
+    "message": "Statistik zurücksetzen"
+  },
+  "statsResetOk": {
+    "message": "Statistik zurückgesetzt."
+  },
+  "diagAutoNote": {
+    "message": "Die Diagnose wird automatisch beim ersten Öffnen dieses Tabs ausgeführt."
+  },
+  "diagCopied": {
+    "message": "Bericht in die Zwischenablage kopiert — mit Strg+V einfügen."
+  },
+  "diagCopy": {
+    "message": "Bericht kopieren"
+  },
+  "diagDownload": {
+    "message": "Bericht herunterladen (.txt)"
+  },
+  "diagFailed": {
+    "message": "Diagnose fehlgeschlagen"
+  },
+  "diagHint": {
+    "message": "Prüft die internen Funktionen von MailSweep, ohne eine Nachricht anzufassen, und erstellt einen Bericht mit den letzten Fehlern. Wenn eine Bereinigung fehlschlägt, führen Sie die Diagnose aus und fügen Sie den Bericht in den Support-Chat ein."
+  },
+  "diagOpenOptions": {
+    "message": "Zugriff auf die Zwischenablage nicht möglich. Die MailSweep-Einstellungen wurden geöffnet — bitte den Reiter „Diagnose“ verwenden."
+  },
+  "diagPrivacy": {
+    "message": "E-Mail-Adressen im Bericht verbergen"
+  },
+  "diagRun": {
+    "message": "Diagnose ausführen"
+  },
+  "diagRunning": {
+    "message": "Diagnose läuft…"
+  },
+  "menuDiag": {
+    "message": "Diagnosebericht kopieren"
+  },
+  "tabDiagnostics": {
+    "message": "Diagnose"
+  },
+  "commandCopyDiag": {
+    "message": "Kopiert den MailSweep-Diagnosebericht in die Zwischenablage",
+    "description": "Beschreibung des Tastenkürzels zum Kopieren des Diagnoseberichts."
+  },
+  "importPartial": {
+    "message": "Importiert, aber $1 Einstellung(en) übersprungen — Details in der Konsole."
+  }
+}

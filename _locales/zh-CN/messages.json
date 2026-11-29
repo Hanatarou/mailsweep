@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "清扫多个账户的废件箱和垃圾邮件文件夹并压缩文件夹——可手动、按账户或按计划执行。"
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — 立即清扫账户"
+  },
+  "commandPurgeNow": {
+    "message": "立即清扫账户（MultiSweep）"
+  },
+  "menuMulti": {
+    "message": "立即清扫账户"
+  },
+  "menuTimerInterval": {
+    "message": "间隔定时器"
+  },
+  "menuTimerDaily": {
+    "message": "每日定时器"
+  },
+  "menuSettings": {
+    "message": "设置"
+  },
+  "menuFolderPane": {
+    "message": "清扫此账户"
+  },
+  "confirmSingleTitle": {
+    "message": "要清扫此账户吗？"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$：清空废件箱 $TRASH$ · 清空垃圾邮件 $JUNK$ · 压缩文件夹 $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "要立即清扫账户吗？"
+  },
+  "confirmMultiBody": {
+    "message": "清空以下账户的废件箱：$TRASH$\n\n清空以下账户的垃圾邮件：$JUNK$\n\n压缩：$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "是"
+  },
+  "no": {
+    "message": "否"
+  },
+  "compactWhole": {
+    "message": "（整个账户）"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep 已完成"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ 个账户 · 已删除 $JUNK$ 封垃圾邮件和 $TRASH$ 封废件邮件 · 回收 $SIZE$ · 耗时 $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — 出现错误"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "MailSweep 设置"
+  },
+  "tabSingle": {
+    "message": "快速清扫"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "计划任务"
+  },
+  "tabSettings": {
+    "message": "常规"
+  },
+  "tabStats": {
+    "message": "统计"
+  },
+  "introSingle": {
+    "message": "快速清扫作用于您在文件夹窗格中右键点击的账户。"
+  },
+  "optTrash": {
+    "message": "清空废件箱"
+  },
+  "optJunk": {
+    "message": "清空垃圾邮件"
+  },
+  "optCompact": {
+    "message": "压缩文件夹"
+  },
+  "legendEmptied": {
+    "message": "要清空的账户"
+  },
+  "colAccount": {
+    "message": "账户"
+  },
+  "colTrash": {
+    "message": "废件箱"
+  },
+  "colJunk": {
+    "message": "垃圾邮件"
+  },
+  "btnTrashSelectAll": {
+    "message": "废件箱：全选"
+  },
+  "btnTrashClear": {
+    "message": "废件箱：全不选"
+  },
+  "btnJunkSelectAll": {
+    "message": "垃圾邮件：全选"
+  },
+  "btnJunkClear": {
+    "message": "垃圾邮件：全不选"
+  },
+  "legendCompact": {
+    "message": "要压缩的文件夹"
+  },
+  "labelCompactPicker": {
+    "message": "选择文件夹——选择账户根文件夹将压缩整个账户："
+  },
+  "folderPickerPlaceholder": {
+    "message": "选择文件夹…"
+  },
+  "btnCompactAdd": {
+    "message": "添加"
+  },
+  "btnCompactRemove": {
+    "message": "移除"
+  },
+  "btnCompactAddAll": {
+    "message": "添加所有账户"
+  },
+  "btnCompactRemoveAll": {
+    "message": "移除所有"
+  },
+  "btnRunNow": {
+    "message": "立即清扫"
+  },
+  "btnRunNowRunning": {
+    "message": "正在清扫…"
+  },
+  "timerIntervalEnable": {
+    "message": "按间隔运行"
+  },
+  "timerStartupLabel": {
+    "message": "首次运行，Thunderbird 启动后多少分钟："
+  },
+  "timerLoopLabel": {
+    "message": "之后每隔（分钟）重复一次："
+  },
+  "timerIntervalHint": {
+    "message": "0 = 关闭。两个字段可以组合使用：首次运行等待启动延迟，然后按间隔重复。"
+  },
+  "timerAbsoluteEnable": {
+    "message": "每天在以下时间运行一次"
+  },
+  "timerAbsoluteHint": {
+    "message": "如果当时 Thunderbird 已关闭，清扫会在启动后的第一次机会执行。"
+  },
+  "settingsSingleCaption": {
+    "message": "快速清扫"
+  },
+  "settingsSingleConfirm": {
+    "message": "清扫前请求确认"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "清扫前请求确认"
+  },
+  "settingsGeneralCaption": {
+    "message": "通知"
+  },
+  "optNotifySummary": {
+    "message": "每次清扫后显示摘要通知"
+  },
+  "optNotifyErrors": {
+    "message": "清扫出现错误时显示通知"
+  },
+  "settingsDataCaption": {
+    "message": "设置备份"
+  },
+  "btnExport": {
+    "message": "导出设置（JSON）"
+  },
+  "btnImport": {
+    "message": "导入设置（JSON）"
+  },
+  "importOk": {
+    "message": "设置已导入。"
+  },
+  "importErr": {
+    "message": "导入失败：不是有效的 MailSweep 设置文件。"
+  },
+  "statsNoRuns": {
+    "message": "尚未运行过清扫。"
+  },
+  "statsLast": {
+    "message": "上次清扫"
+  },
+  "statFinished": {
+    "message": "完成时间"
+  },
+  "statDuration": {
+    "message": "用时"
+  },
+  "statAccounts": {
+    "message": "账户数"
+  },
+  "statJunk": {
+    "message": "已删除的垃圾邮件"
+  },
+  "statTrash": {
+    "message": "已删除的废件"
+  },
+  "statBytes": {
+    "message": "回收的磁盘空间"
+  },
+  "statErrors": {
+    "message": "错误"
+  },
+  "statsTotals": {
+    "message": "累计总计"
+  },
+  "statRuns": {
+    "message": "已完成的清扫"
+  },
+  "statMessages": {
+    "message": "已删除的消息"
+  },
+  "statsTableCaption": {
+    "message": "上次清扫的按账户明细"
+  },
+  "colAccountName": {
+    "message": "账户"
+  },
+  "colCompacted": {
+    "message": "已压缩的文件夹"
+  },
+  "btnResetStats": {
+    "message": "重置统计"
+  },
+  "statsResetOk": {
+    "message": "统计已重置。"
+  },
+  "diagAutoNote": {
+    "message": "首次打开此标签页时自动运行诊断。"
+  },
+  "diagCopied": {
+    "message": "报告已复制到剪贴板 — 用 Ctrl+V 粘贴。"
+  },
+  "diagCopy": {
+    "message": "复制报告"
+  },
+  "diagDownload": {
+    "message": "下载报告（.txt）"
+  },
+  "diagFailed": {
+    "message": "诊断失败"
+  },
+  "diagHint": {
+    "message": "在不触碰任何邮件的情况下测试 MailSweep 的内部功能，并生成包含近期错误的报告。如果清扫失败，请运行诊断并把报告粘贴到支持对话中。"
+  },
+  "diagOpenOptions": {
+    "message": "无法访问剪贴板。已打开 MailSweep 设置 — 请使用“诊断”标签页。"
+  },
+  "diagPrivacy": {
+    "message": "在报告中隐藏电子邮件地址"
+  },
+  "diagRun": {
+    "message": "运行诊断"
+  },
+  "diagRunning": {
+    "message": "正在运行诊断…"
+  },
+  "menuDiag": {
+    "message": "复制诊断报告"
+  },
+  "tabDiagnostics": {
+    "message": "诊断"
+  },
+  "commandCopyDiag": {
+    "message": "将 MailSweep 诊断报告复制到剪贴板",
+    "description": "复制诊断报告快捷键命令的描述。"
+  },
+  "importPartial": {
+    "message": "已导入，但跳过了 $1 项设置 — 详情见控制台。"
+  }
+}

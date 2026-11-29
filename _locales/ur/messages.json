@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "کئی اکاؤنٹس کے کوڑے اور اسپیم فولڈرز خالی کرتا ہے اور فولڈرز کمپیکٹ کرتا ہے — دستی طور پر، فی اکاؤنٹ، یا شیڈول پر۔"
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — اب اکاؤنٹس کی صفائی کریں"
+  },
+  "commandPurgeNow": {
+    "message": "اب اکاؤنٹس کی صفائی کریں (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "اب اکاؤنٹس کی صفائی کریں"
+  },
+  "menuTimerInterval": {
+    "message": "وقفہ ٹائمر"
+  },
+  "menuTimerDaily": {
+    "message": "روزانہ ٹائمر"
+  },
+  "menuSettings": {
+    "message": "ترتیبات"
+  },
+  "menuFolderPane": {
+    "message": "اس اکاؤنٹ کی صفائی کریں"
+  },
+  "confirmSingleTitle": {
+    "message": "اس اکاؤنٹ کی صفائی کریں؟"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: کوڑا خالی کریں $TRASH$ · اسپیم خالی کریں $JUNK$ · فولڈرز کمپیکٹ کریں $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "اب اکاؤنٹس کی صفائی کریں؟"
+  },
+  "confirmMultiBody": {
+    "message": "ان کا کوڑا خالی کریں:$TRASH$\n\nان کا اسپیم خالی کریں:$JUNK$\n\nکمپیکٹ کریں:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "ہاں"
+  },
+  "no": {
+    "message": "نہیں"
+  },
+  "compactWhole": {
+    "message": "(پورا اکاؤنٹ)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep مکمل ہوا"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ اکاؤنٹ · $JUNK$ اسپیم اور $TRASH$ کوڑے کے پیغامات حذف ہوئے · $SIZE$ جگہ بحال ہوئی · دورانیہ: $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — کچھ ناکام رہا"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "MailSweep ترتیبات"
+  },
+  "tabSingle": {
+    "message": "فوری صفائی"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "شیڈولر"
+  },
+  "tabSettings": {
+    "message": "عمومی"
+  },
+  "tabStats": {
+    "message": "اعداد و شمار"
+  },
+  "introSingle": {
+    "message": "فوری صفائی اس اکاؤنٹ پر چلتی ہے جس پر آپ فولڈر پین میں دائیں کلک کرتے ہیں۔"
+  },
+  "optTrash": {
+    "message": "کوڑا خالی کریں"
+  },
+  "optJunk": {
+    "message": "اسپیم خالی کریں"
+  },
+  "optCompact": {
+    "message": "فولڈرز کمپیکٹ کریں"
+  },
+  "legendEmptied": {
+    "message": "خالی کیے جانے والے اکاؤنٹس"
+  },
+  "colAccount": {
+    "message": "اکاؤنٹ"
+  },
+  "colTrash": {
+    "message": "کوڑا"
+  },
+  "colJunk": {
+    "message": "اسپیم"
+  },
+  "btnTrashSelectAll": {
+    "message": "کوڑا: سب"
+  },
+  "btnTrashClear": {
+    "message": "کوڑا: کوئی نہیں"
+  },
+  "btnJunkSelectAll": {
+    "message": "اسپیم: سب"
+  },
+  "btnJunkClear": {
+    "message": "اسپیم: کوئی نہیں"
+  },
+  "legendCompact": {
+    "message": "کمپیکٹ کیے جانے والے فولڈرز"
+  },
+  "labelCompactPicker": {
+    "message": "ایک فولڈر چنیں — اکاؤنٹ کی جڑ چننے سے پورا اکاؤنٹ کمپیکٹ ہوگا:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "ایک فولڈر چنیں…"
+  },
+  "btnCompactAdd": {
+    "message": "شامل کریں"
+  },
+  "btnCompactRemove": {
+    "message": "ہٹائیں"
+  },
+  "btnCompactAddAll": {
+    "message": "تمام اکاؤنٹس شامل کریں"
+  },
+  "btnCompactRemoveAll": {
+    "message": "سب ہٹائیں"
+  },
+  "btnRunNow": {
+    "message": "اب صفائی کریں"
+  },
+  "btnRunNowRunning": {
+    "message": "صفائی جاری ہے…"
+  },
+  "timerIntervalEnable": {
+    "message": "وقفے پر چلائیں"
+  },
+  "timerStartupLabel": {
+    "message": "پہلی بار، Thunderbird شروع ہونے کے بعد منٹوں میں:"
+  },
+  "timerLoopLabel": {
+    "message": "پھر ہر (منٹ) دہرائیں:"
+  },
+  "timerIntervalHint": {
+    "message": "0 = بند۔ دونوں خانے ملا جا سکتے ہیں: پہلی بار تاخیر کے بعد چلتا ہے، پھر وقفے پر دہرایا جاتا ہے۔"
+  },
+  "timerAbsoluteEnable": {
+    "message": "دن میں ایک بار اس وقت چلائیں"
+  },
+  "timerAbsoluteHint": {
+    "message": "اگر اس وقت Thunderbird بند تھا، تو صفائی شروع ہونے کے بعد پہلے موقع پر چلے گی۔"
+  },
+  "settingsSingleCaption": {
+    "message": "فوری صفائی"
+  },
+  "settingsSingleConfirm": {
+    "message": "صفائی سے پہلے تصدیق مانگیں"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "صفائی سے پہلے تصدیق مانگیں"
+  },
+  "settingsGeneralCaption": {
+    "message": "اطلاعات"
+  },
+  "optNotifySummary": {
+    "message": "ہر صفائی کے بعد خلاصہ اطلاع دکھائیں"
+  },
+  "optNotifyErrors": {
+    "message": "صفائی میں خرابیاں آنے پر اطلاع دکھائیں"
+  },
+  "settingsDataCaption": {
+    "message": "ترتیبات کا بیک اپ"
+  },
+  "btnExport": {
+    "message": "ترتیبات برآمد کریں (JSON)"
+  },
+  "btnImport": {
+    "message": "ترتیبات درآمد کریں (JSON)"
+  },
+  "importOk": {
+    "message": "ترتیبات درآمد ہو گئیں۔"
+  },
+  "importErr": {
+    "message": "درآمد ناکام: یہ درست MailSweep ترتیبات فائل نہیں ہے۔"
+  },
+  "statsNoRuns": {
+    "message": "ابھی تک کوئی صفائی نہیں چلی۔"
+  },
+  "statsLast": {
+    "message": "آخری صفائی"
+  },
+  "statFinished": {
+    "message": "مکمل ہوئی"
+  },
+  "statDuration": {
+    "message": "دورانیہ"
+  },
+  "statAccounts": {
+    "message": "اکاؤنٹس"
+  },
+  "statJunk": {
+    "message": "حذف شدہ اسپیم پیغامات"
+  },
+  "statTrash": {
+    "message": "حذف شدہ کوڑے کے پیغامات"
+  },
+  "statBytes": {
+    "message": "بحال شدہ ڈسک جگہ"
+  },
+  "statErrors": {
+    "message": "خرابیاں"
+  },
+  "statsTotals": {
+    "message": "تمام وقت کا کل"
+  },
+  "statRuns": {
+    "message": "مکمل صفائیاں"
+  },
+  "statMessages": {
+    "message": "حذف شدہ پیغامات"
+  },
+  "statsTableCaption": {
+    "message": "آخری صفائی کی فی اکاؤنٹ تفصیل"
+  },
+  "colAccountName": {
+    "message": "اکاؤنٹ"
+  },
+  "colCompacted": {
+    "message": "کمپیکٹ کیے گئے فولڈرز"
+  },
+  "btnResetStats": {
+    "message": "اعداد و شمار ری سیٹ کریں"
+  },
+  "statsResetOk": {
+    "message": "اعداد و شمار ری سیٹ ہو گئے۔"
+  },
+  "diagAutoNote": {
+    "message": "یہ ٹیب پہلی بار کھلنے پر تشخیص خودکار طور پر چلتی ہے۔"
+  },
+  "diagCopied": {
+    "message": "رپورٹ کلپ بورڈ پر کاپی ہو گئی — Ctrl+V سے پیسٹ کریں۔"
+  },
+  "diagCopy": {
+    "message": "رپورٹ کاپی کریں"
+  },
+  "diagDownload": {
+    "message": "رپورٹ ڈاؤن لوڈ کریں (.txt)"
+  },
+  "diagFailed": {
+    "message": "تشخیص ناکام"
+  },
+  "diagHint": {
+    "message": "کسی پیغام کو چھوئے بغیر MailSweep کے اندرونی وظائف کی جانچ کرتا ہے اور حالیہ خرابیوں کی رپورٹ بناتا ہے۔ اگر صفائی ناکام ہو تو تشخیص چلائیں اور رپورٹ کو مدد کی گفتگو میں پیسٹ کریں۔"
+  },
+  "diagOpenOptions": {
+    "message": "کلپ بورڈ تک رسائی ممکن نہیں ہوئی۔ MailSweep کی ترتیبات کھل گئیں — تشخیص ٹیب استعمال کریں۔"
+  },
+  "diagPrivacy": {
+    "message": "رپورٹ میں ای میل پتے چھپائیں"
+  },
+  "diagRun": {
+    "message": "تشخیص چلائیں"
+  },
+  "diagRunning": {
+    "message": "تشخیص جاری ہے…"
+  },
+  "menuDiag": {
+    "message": "تشخیص کی رپورٹ کاپی کریں"
+  },
+  "tabDiagnostics": {
+    "message": "تشخیص"
+  },
+  "commandCopyDiag": {
+    "message": "MailSweep کی تشخیصی رپورٹ کو کلپ بورڈ پر کاپی کرتا ہے",
+    "description": "تشخیص کاپی کرنے کے کی بورڈ شارٹ کٹ کی تفصیل۔"
+  },
+  "importPartial": {
+    "message": "درآمد ہو گیا، لیکن $1 ترتیبات چھوڑ دی گئیں — تفصیلات کنسول میں۔"
+  }
+}

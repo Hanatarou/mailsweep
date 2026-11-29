@@ -1,0 +1,90 @@
+{
+  "manifest_version": 2,
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "mailsweep@hanatarou.github.io",
+      "strict_min_version": "128.0",
+      "strict_max_version": "163.*"
+    }
+  },
+
+  "name": "__MSG_extensionName__",
+  "default_locale": "en-US",
+
+  "description": "__MSG_extensionDescription__",
+
+  "version": "1.0.0",
+
+  "author": "Bruno Eduardo",
+  "homepage_url": "https://github.com/Hanatarou/mailsweep",
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "96": "icons/icon96.png"
+  },
+
+  "browser_action": {
+    "default_title": "__MSG_toolbarButtonTitle__",
+    "default_icon": {
+      "16": "icons/toolbar16.png",
+      "24": "icons/toolbar24.png"
+    }
+  },
+
+  "commands": {
+    "purge-now": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+X",
+        "mac": "Command+Shift+X"
+      },
+      "description": "__MSG_commandPurgeNow__"
+    },
+    "copy-diag-report": {
+      "suggested_key": {
+        "default": "Ctrl+Alt+M",
+        "mac": "Command+Alt+M"
+      },
+      "description": "__MSG_commandCopyDiag__"
+    }
+  },
+
+  "permissions": [
+    "accountsRead",
+    "alarms",
+    "menus",
+    "storage",
+    "notifications"
+  ],
+
+  "experiment_apis": {
+    "MailSweep": {
+      "schema": "api/MailSweep/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["MailSweep"]],
+        "script": "api/MailSweep/implementation.js"
+      }
+    },
+    "LegacyPrefs": {
+      "schema": "api/LegacyPrefs/schema.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "paths": [["LegacyPrefs"]],
+        "script": "api/LegacyPrefs/implementation.js"
+      }
+    }
+  },
+
+  "options_ui": {
+    "page": "options/options.html",
+    "browser_style": true
+  },
+
+  "background": {
+    "scripts": ["background.js"],
+    "type": "module"
+  }
+}

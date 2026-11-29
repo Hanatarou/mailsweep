@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "একাধিক অ্যাকাউন্টের ট্র্যাশ ও স্প্যাম ফোল্ডার খালি করে এবং ফোল্ডার কমপ্যাক্ট করে — ম্যানুয়ালি, প্রতি অ্যাকাউন্টে, বা সময়সূচি অনুযায়ী।"
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — এখনই অ্যাকাউন্ট পরিষ্কার করুন"
+  },
+  "commandPurgeNow": {
+    "message": "এখনই অ্যাকাউন্ট পরিষ্কার করুন (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "এখনই অ্যাকাউন্ট পরিষ্কার করুন"
+  },
+  "menuTimerInterval": {
+    "message": "ব্যবধান টাইমার"
+  },
+  "menuTimerDaily": {
+    "message": "দৈনিক টাইমার"
+  },
+  "menuSettings": {
+    "message": "সেটিংস"
+  },
+  "menuFolderPane": {
+    "message": "এই অ্যাকাউন্ট পরিষ্কার করুন"
+  },
+  "confirmSingleTitle": {
+    "message": "এই অ্যাকাউন্ট পরিষ্কার করবেন?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: ট্র্যাশ খালি করুন $TRASH$ · স্প্যাম খালি করুন $JUNK$ · ফোল্ডার কমপ্যাক্ট করুন $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "এখনই অ্যাকাউন্ট পরিষ্কার করবেন?"
+  },
+  "confirmMultiBody": {
+    "message": "এদের ট্র্যাশ খালি করুন:$TRASH$\n\nএদের স্প্যাম খালি করুন:$JUNK$\n\nকমপ্যাক্ট করুন:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "হ্যাঁ"
+  },
+  "no": {
+    "message": "না"
+  },
+  "compactWhole": {
+    "message": "(সম্পূর্ণ অ্যাকাউন্ট)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep সম্পন্ন হয়েছে"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ অ্যাকাউন্ট · $JUNK$ স্প্যাম ও $TRASH$ ট্র্যাশ বার্তা মুছে ফেলা হয়েছে · $SIZE$ পুনরুদ্ধার হয়েছে · সময়: $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — কিছু ব্যর্থ হয়েছে"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "MailSweep সেটিংস"
+  },
+  "tabSingle": {
+    "message": "দ্রুত পরিষ্কার"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "সময়সূচি"
+  },
+  "tabSettings": {
+    "message": "সাধারণ"
+  },
+  "tabStats": {
+    "message": "পরিসংখ্যান"
+  },
+  "introSingle": {
+    "message": "দ্রুত পরিষ্কার সেই অ্যাকাউন্টে চলে যেখানে আপনি ফোল্ডার প্যানেলে রাইট-ক্লিক করেন।"
+  },
+  "optTrash": {
+    "message": "ট্র্যাশ খালি করুন"
+  },
+  "optJunk": {
+    "message": "স্প্যাম খালি করুন"
+  },
+  "optCompact": {
+    "message": "ফোল্ডার কমপ্যাক্ট করুন"
+  },
+  "legendEmptied": {
+    "message": "যেসব অ্যাকাউন্ট খালি করা হবে"
+  },
+  "colAccount": {
+    "message": "অ্যাকাউন্ট"
+  },
+  "colTrash": {
+    "message": "ট্র্যাশ"
+  },
+  "colJunk": {
+    "message": "স্প্যাম"
+  },
+  "btnTrashSelectAll": {
+    "message": "ট্র্যাশ: সব"
+  },
+  "btnTrashClear": {
+    "message": "ট্র্যাশ: কোনোটি নয়"
+  },
+  "btnJunkSelectAll": {
+    "message": "স্প্যাম: সব"
+  },
+  "btnJunkClear": {
+    "message": "স্প্যাম: কোনোটি নয়"
+  },
+  "legendCompact": {
+    "message": "যেসব ফোল্ডার কমপ্যাক্ট হবে"
+  },
+  "labelCompactPicker": {
+    "message": "একটি ফোল্ডার বাছুন — অ্যাকাউন্টের রুট বাছলে সম্পূর্ণ অ্যাকাউন্ট কমপ্যাক্ট হবে:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "একটি ফোল্ডার বাছুন…"
+  },
+  "btnCompactAdd": {
+    "message": "যোগ করুন"
+  },
+  "btnCompactRemove": {
+    "message": "সরান"
+  },
+  "btnCompactAddAll": {
+    "message": "সব অ্যাকাউন্ট যোগ করুন"
+  },
+  "btnCompactRemoveAll": {
+    "message": "সব সরান"
+  },
+  "btnRunNow": {
+    "message": "এখনই পরিষ্কার করুন"
+  },
+  "btnRunNowRunning": {
+    "message": "পরিষ্কার চলছে…"
+  },
+  "timerIntervalEnable": {
+    "message": "ব্যবধানে চালান"
+  },
+  "timerStartupLabel": {
+    "message": "প্রথম চালনা, Thunderbird চালুর কত মিনিট পরে:"
+  },
+  "timerLoopLabel": {
+    "message": "এরপর প্রতি (মিনিটে) পুনরাবৃত্তি:"
+  },
+  "timerIntervalHint": {
+    "message": "0 = বন্ধ। দুটি ঘর একসাথে ব্যবহার করা যায়: প্রথম চালনা বিলম্বের পরে হয়, তারপর ব্যবধানে পুনরাবৃত্তি হয়।"
+  },
+  "timerAbsoluteEnable": {
+    "message": "দিনে একবার চালান এই সময়ে"
+  },
+  "timerAbsoluteHint": {
+    "message": "যদি ওই সময়ে Thunderbird বন্ধ থাকে, চালু হওয়ার পরে প্রথম সুযোগে পরিষ্কার চলে।"
+  },
+  "settingsSingleCaption": {
+    "message": "দ্রুত পরিষ্কার"
+  },
+  "settingsSingleConfirm": {
+    "message": "পরিষ্কারের আগে নিশ্চিতকরণ চান"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "পরিষ্কারের আগে নিশ্চিতকরণ চান"
+  },
+  "settingsGeneralCaption": {
+    "message": "বিজ্ঞপ্তি"
+  },
+  "optNotifySummary": {
+    "message": "প্রতিটি পরিষ্কারের পরে সারসংক্ষেপ বিজ্ঞপ্তি দেখান"
+  },
+  "optNotifyErrors": {
+    "message": "পরিষ্কারে ত্রুটি হলে বিজ্ঞপ্তি দেখান"
+  },
+  "settingsDataCaption": {
+    "message": "সেটিংস ব্যাকআপ"
+  },
+  "btnExport": {
+    "message": "সেটিংস রপ্তানি করুন (JSON)"
+  },
+  "btnImport": {
+    "message": "সেটিংস আমদানি করুন (JSON)"
+  },
+  "importOk": {
+    "message": "সেটিংস আমদানি হয়েছে।"
+  },
+  "importErr": {
+    "message": "আমদানি ব্যর্থ: এটি বৈধ MailSweep সেটিংস ফাইল নয়।"
+  },
+  "statsNoRuns": {
+    "message": "এখনও কোনো পরিষ্কার চলেনি।"
+  },
+  "statsLast": {
+    "message": "শেষ পরিষ্কার"
+  },
+  "statFinished": {
+    "message": "সমাপ্ত"
+  },
+  "statDuration": {
+    "message": "সময়কাল"
+  },
+  "statAccounts": {
+    "message": "অ্যাকাউন্ট"
+  },
+  "statJunk": {
+    "message": "মুছে ফেলা স্প্যাম বার্তা"
+  },
+  "statTrash": {
+    "message": "মুছে ফেলা ট্র্যাশ বার্তা"
+  },
+  "statBytes": {
+    "message": "পুনরুদ্ধার করা ডিস্ক স্থান"
+  },
+  "statErrors": {
+    "message": "ত্রুটি"
+  },
+  "statsTotals": {
+    "message": "সব সময়ের মোট"
+  },
+  "statRuns": {
+    "message": "সম্পন্ন পরিষ্কার"
+  },
+  "statMessages": {
+    "message": "মুছে ফেলা বার্তা"
+  },
+  "statsTableCaption": {
+    "message": "শেষ পরিষ্কারের প্রতি-অ্যাকাউন্ট বিবরণ"
+  },
+  "colAccountName": {
+    "message": "অ্যাকাউন্ট"
+  },
+  "colCompacted": {
+    "message": "কমপ্যাক্ট করা ফোল্ডার"
+  },
+  "btnResetStats": {
+    "message": "পরিসংখ্যান রিসেট করুন"
+  },
+  "statsResetOk": {
+    "message": "পরিসংখ্যান রিসেট হয়েছে।"
+  },
+  "diagAutoNote": {
+    "message": "এই ট্যাব প্রথম খোলার সময় ডায়াগনস্টিকস স্বয়ংক্রিয়ভাবে চলে।"
+  },
+  "diagCopied": {
+    "message": "প্রতিবেদন ক্লিপবোর্ডে কপি হয়েছে — Ctrl+V দিয়ে পেস্ট করুন।"
+  },
+  "diagCopy": {
+    "message": "প্রতিবেদন কপি করুন"
+  },
+  "diagDownload": {
+    "message": "প্রতিবেদন ডাউনলোড করুন (.txt)"
+  },
+  "diagFailed": {
+    "message": "ডায়াগনস্টিকস ব্যর্থ হয়েছে"
+  },
+  "diagHint": {
+    "message": "কোনো বার্তা না ছুঁয়ে MailSweep-এর অভ্যন্তরীণ ফাংশনগুলো পরীক্ষা করে সাম্প্রতিক ত্রুটিগুলোর একটি প্রতিবেদন তৈরি করে। স্কুইপ ব্যর্থ হলে ডায়াগনস্টিকস চালান এবং প্রতিবেদনটি সাপোর্ট আলাপে পেস্ট করুন।"
+  },
+  "diagOpenOptions": {
+    "message": "ক্লিপবোর্ডে প্রবেশ করা যায়নি। MailSweep-এর সেটিংস খোলা হয়েছে — ডায়াগনস্টিকস ট্যাব ব্যবহার করুন।"
+  },
+  "diagPrivacy": {
+    "message": "প্রতিবেদনে ই-মেইল ঠিকানা লুকান"
+  },
+  "diagRun": {
+    "message": "ডায়াগনস্টিকস চালান"
+  },
+  "diagRunning": {
+    "message": "ডায়াগনস্টিকস চলছে…"
+  },
+  "menuDiag": {
+    "message": "ডায়াগনস্টিকস প্রতিবেদন কপি করুন"
+  },
+  "tabDiagnostics": {
+    "message": "ডায়াগনস্টিকস"
+  },
+  "commandCopyDiag": {
+    "message": "MailSweep ডায়াগনস্টিক রিপোর্ট ক্লিপবোর্ডে কপি করে",
+    "description": "ডায়াগনস্টিক কপি করার কীবোর্ড শর্টকাটের বিবরণ।"
+  },
+  "importPartial": {
+    "message": "আমদানি হয়েছে, তবে $1টি সেটিংস এড়িয়ে যাওয়া হয়েছে — বিবরণ কনসোলে।"
+  }
+}

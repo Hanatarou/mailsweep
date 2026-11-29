@@ -1,0 +1,17 @@
+# Build artifacts
+*.xpi
+*.zip
+*.sha256.txt
+
+# Generated options-page fixture (test/make-options-fixture.py rebuilds it)
+options/test-page.html
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Local experiments
+*.orig
+*.rej

@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "複数アカウントのゴミ箱と迷惑フォルダを空にし、フォルダを最適化します。手動・アカウント単位・スケジュール実行に対応。"
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — 今すぐアカウントを一括整理"
+  },
+  "commandPurgeNow": {
+    "message": "今すぐアカウントを一括整理（MultiSweep）"
+  },
+  "menuMulti": {
+    "message": "今すぐアカウントを一括整理"
+  },
+  "menuTimerInterval": {
+    "message": "間隔タイマー"
+  },
+  "menuTimerDaily": {
+    "message": "毎日タイマー"
+  },
+  "menuSettings": {
+    "message": "設定"
+  },
+  "menuFolderPane": {
+    "message": "このアカウントを整理"
+  },
+  "confirmSingleTitle": {
+    "message": "このアカウントを整理しますか？"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$：ゴミ箱を空にする $TRASH$ ・ 迷惑フォルダを空にする $JUNK$ ・ フォルダを最適化 $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "今すぐアカウントを一括整理しますか？"
+  },
+  "confirmMultiBody": {
+    "message": "ゴミ箱を空にする対象：$TRASH$\n\n迷惑フォルダを空にする対象：$JUNK$\n\n最適化する対象：$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "はい"
+  },
+  "no": {
+    "message": "いいえ"
+  },
+  "compactWhole": {
+    "message": "（アカウント全体）"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep 完了"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ アカウント · 迷惑 $JUNK$ 件・ゴミ箱 $TRASH$ 件を削除 · $SIZE$ 回収 · 所要時間 $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — エラーが発生しました"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "MailSweep 設定"
+  },
+  "tabSingle": {
+    "message": "クイック整理"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "スケジューラ"
+  },
+  "tabSettings": {
+    "message": "一般"
+  },
+  "tabStats": {
+    "message": "統計"
+  },
+  "introSingle": {
+    "message": "クイック整理は、フォルダペインで右クリックしたアカウントに対して働きます。"
+  },
+  "optTrash": {
+    "message": "ゴミ箱を空にする"
+  },
+  "optJunk": {
+    "message": "迷惑フォルダを空にする"
+  },
+  "optCompact": {
+    "message": "フォルダを最適化"
+  },
+  "legendEmptied": {
+    "message": "空にするアカウント"
+  },
+  "colAccount": {
+    "message": "アカウント"
+  },
+  "colTrash": {
+    "message": "ゴミ箱"
+  },
+  "colJunk": {
+    "message": "迷惑"
+  },
+  "btnTrashSelectAll": {
+    "message": "ゴミ箱：すべて"
+  },
+  "btnTrashClear": {
+    "message": "ゴミ箱：なし"
+  },
+  "btnJunkSelectAll": {
+    "message": "迷惑：すべて"
+  },
+  "btnJunkClear": {
+    "message": "迷惑：なし"
+  },
+  "legendCompact": {
+    "message": "最適化するフォルダ"
+  },
+  "labelCompactPicker": {
+    "message": "フォルダを選択 — アカウントのルートを選ぶとアカウント全体を最適化します："
+  },
+  "folderPickerPlaceholder": {
+    "message": "フォルダを選択…"
+  },
+  "btnCompactAdd": {
+    "message": "追加"
+  },
+  "btnCompactRemove": {
+    "message": "削除"
+  },
+  "btnCompactAddAll": {
+    "message": "すべてのアカウントを追加"
+  },
+  "btnCompactRemoveAll": {
+    "message": "すべて削除"
+  },
+  "btnRunNow": {
+    "message": "今すぐ整理"
+  },
+  "btnRunNowRunning": {
+    "message": "整理中…"
+  },
+  "timerIntervalEnable": {
+    "message": "間隔で実行"
+  },
+  "timerStartupLabel": {
+    "message": "初回実行、Thunderbird 起動後の分数："
+  },
+  "timerLoopLabel": {
+    "message": "その後の繰り返し間隔（分）："
+  },
+  "timerIntervalHint": {
+    "message": "0 = 無効。両方を組み合わせ可能：初回は起動遅延を待ち、以後は間隔で繰り返します。"
+  },
+  "timerAbsoluteEnable": {
+    "message": "毎日一度、次の時刻に実行："
+  },
+  "timerAbsoluteHint": {
+    "message": "その時刻に Thunderbird が閉じていた場合は、起動後最初の機会に実行されます。"
+  },
+  "settingsSingleCaption": {
+    "message": "クイック整理"
+  },
+  "settingsSingleConfirm": {
+    "message": "整理前に確認を求める"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "整理前に確認を求める"
+  },
+  "settingsGeneralCaption": {
+    "message": "通知"
+  },
+  "optNotifySummary": {
+    "message": "整理のたびに結果通知を表示"
+  },
+  "optNotifyErrors": {
+    "message": "整理中にエラーが発生したら通知"
+  },
+  "settingsDataCaption": {
+    "message": "設定のバックアップ"
+  },
+  "btnExport": {
+    "message": "設定を書き出す（JSON）"
+  },
+  "btnImport": {
+    "message": "設定を読み込む（JSON）"
+  },
+  "importOk": {
+    "message": "設定を読み込みました。"
+  },
+  "importErr": {
+    "message": "読み込み失敗：有効な MailSweep 設定ファイルではありません。"
+  },
+  "statsNoRuns": {
+    "message": "まだ整理は実行されていません。"
+  },
+  "statsLast": {
+    "message": "前回の整理"
+  },
+  "statFinished": {
+    "message": "完了時刻"
+  },
+  "statDuration": {
+    "message": "所要時間"
+  },
+  "statAccounts": {
+    "message": "アカウント"
+  },
+  "statJunk": {
+    "message": "削除した迷惑メッセージ"
+  },
+  "statTrash": {
+    "message": "削除したゴミ箱メッセージ"
+  },
+  "statBytes": {
+    "message": "回収したディスク領域"
+  },
+  "statErrors": {
+    "message": "エラー"
+  },
+  "statsTotals": {
+    "message": "累計"
+  },
+  "statRuns": {
+    "message": "完了した整理回数"
+  },
+  "statMessages": {
+    "message": "削除したメッセージ"
+  },
+  "statsTableCaption": {
+    "message": "前回の整理のアカウント別詳細"
+  },
+  "colAccountName": {
+    "message": "アカウント"
+  },
+  "colCompacted": {
+    "message": "最適化したフォルダ"
+  },
+  "btnResetStats": {
+    "message": "統計をリセット"
+  },
+  "statsResetOk": {
+    "message": "統計をリセットしました。"
+  },
+  "diagAutoNote": {
+    "message": "このタブを初めて開いたときに診断が自動的に実行されます。"
+  },
+  "diagCopied": {
+    "message": "レポートをクリップボードにコピーしました。Ctrl+V で貼り付けてください。"
+  },
+  "diagCopy": {
+    "message": "レポートをコピー"
+  },
+  "diagDownload": {
+    "message": "レポートをダウンロード (.txt)"
+  },
+  "diagFailed": {
+    "message": "診断に失敗しました"
+  },
+  "diagHint": {
+    "message": "メッセージには一切触れずに MailSweep の内部機能をテストし、最近のエラーを含むレポートを作成します。掃除が失敗した場合は、診断を実行してレポートをサポートの会話に貼り付けてください。"
+  },
+  "diagOpenOptions": {
+    "message": "クリップボードにアクセスできませんでした。MailSweep の設定を開きました。「診断」タブをご利用ください。"
+  },
+  "diagPrivacy": {
+    "message": "レポート内のメールアドレスを隠す"
+  },
+  "diagRun": {
+    "message": "診断を実行"
+  },
+  "diagRunning": {
+    "message": "診断を実行中…"
+  },
+  "menuDiag": {
+    "message": "診断レポートをコピー"
+  },
+  "tabDiagnostics": {
+    "message": "診断"
+  },
+  "commandCopyDiag": {
+    "message": "MailSweepの診断レポートをクリップボードにコピーします",
+    "description": "診断レポートをコピーするショートカットの説明。"
+  },
+  "importPartial": {
+    "message": "インポートしましたが、$1件の設定をスキップしました。詳細はコンソールを参照してください。"
+  }
+}

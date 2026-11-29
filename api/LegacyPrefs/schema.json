@@ -1,0 +1,44 @@
+[
+  {
+    "namespace": "LegacyPrefs",
+    "description": "Read-only access to legacy user preferences and legacy folder URLs, used once at startup to import settings from the original Xpunge add-on (extensions.xpunge.*).",
+    "functions": [
+      {
+        "name": "getUserPref",
+        "type": "function",
+        "description": "Returns the user-set value of a preference, or null when the user never changed it (default values are ignored — only real user choices are migrated).",
+        "async": true,
+        "parameters": [
+          { "name": "prefName", "type": "string" }
+        ],
+        "returns": {
+          "type": "any",
+          "description": "boolean / number / string value, or null."
+        }
+      },
+      {
+        "name": "clearUserPref",
+        "type": "function",
+        "description": "Removes the user value of a preference (no-op when it has none). Called after a successful migration so the legacy tree does not linger in about:config.",
+        "async": true,
+        "parameters": [
+          { "name": "prefName", "type": "string" }
+        ],
+        "returns": { "type": "boolean" }
+      },
+      {
+        "name": "getFolderForUrl",
+        "type": "function",
+        "description": "Resolves a legacy folder URL (mailbox://…, imap://… etc.) to a current MailFolder. Returns null when the folder no longer exists — stale legacy entries are dropped instead of failing the migration.",
+        "async": true,
+        "parameters": [
+          { "name": "url", "type": "string" }
+        ],
+        "returns": {
+          "type": "any",
+          "description": "MailFolder, or null."
+        }
+      }
+    ]
+  }
+]

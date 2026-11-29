@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>__MSG_optionsTitle__</title>
+  <link rel="stylesheet" href="chrome://messenger/skin/colors.css" />
+  <link rel="stylesheet" href="chrome://global/skin/design-system/tokens-shared.css" />
+  <link rel="stylesheet" href="options.css">
+  <script src="options.js" type="module"></script>
+</head>
+
+<body>
+  <header class="page-header">
+    <img src="../icons/icon48.png" alt="" width="32" height="32">
+    <div>
+      <h1>__MSG_optionsTitle__</h1>
+      <p class="version">MailSweep <span id="version">–</span></p>
+    </div>
+  </header>
+
+  <nav role="tablist" id="tabList" aria-label="__MSG_optionsTitle__">
+    <button id="tab-single" role="tab" aria-controls="panel-single" aria-selected="true">__MSG_tabSingle__</button>
+    <button id="tab-multi" role="tab" aria-controls="panel-multi" aria-selected="false">__MSG_tabMulti__</button>
+    <button id="tab-timer" role="tab" aria-controls="panel-timer" aria-selected="false">__MSG_tabTimer__</button>
+    <button id="tab-settings" role="tab" aria-controls="panel-settings" aria-selected="false">__MSG_tabSettings__</button>
+    <button id="tab-stats" role="tab" aria-controls="panel-stats" aria-selected="false">__MSG_tabStats__</button>
+    <button id="tab-diag" role="tab" aria-controls="panel-diag" aria-selected="false">__MSG_tabDiagnostics__</button>
+  </nav>
+
+  <main id="panels">
+
+    <!-- ============================================================ -->
+    <!-- Quick Sweep                                                  -->
+    <!-- ============================================================ -->
+    <section id="panel-single" role="tabpanel" aria-labelledby="tab-single" aria-hidden="false">
+      <div class="card">
+        <p class="hint">__MSG_introSingle__</p>
+        <label class="check">
+          <input type="checkbox" data-preference="empty_trash">
+          <span>__MSG_optTrash__</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" data-preference="empty_junk">
+          <span>__MSG_optJunk__</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" data-preference="compact_folders">
+          <span>__MSG_optCompact__</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MultiSweep                                                   -->
+    <!-- ============================================================ -->
+    <section id="panel-multi" role="tabpanel" aria-labelledby="tab-multi" aria-hidden="true">
+      <fieldset class="card">
+        <legend>__MSG_legendEmptied__</legend>
+        <div class="tree-layout">
+          <table id="multi-tree" class="tree-table">
+            <thead>
+              <tr class="tree-header">
+                <th>__MSG_colAccount__</th>
+                <th class="tree-checkbox">__MSG_colTrash__</th>
+                <th class="tree-checkbox">__MSG_colJunk__</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="button-column">
+            <button id="multi-trash-select-all">__MSG_btnTrashSelectAll__</button>
+            <button id="multi-trash-clear">__MSG_btnTrashClear__</button>
+            <button id="multi-junk-select-all">__MSG_btnJunkSelectAll__</button>
+            <button id="multi-junk-clear">__MSG_btnJunkClear__</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>__MSG_legendCompact__</legend>
+        <p class="hint">__MSG_labelCompactPicker__</p>
+        <div class="picker-row">
+          <mail-folder-picker id="multi-folder-picker" aria-placeholder="__MSG_folderPickerPlaceholder__"></mail-folder-picker>
+          <button id="multi-compact-add" disabled>__MSG_btnCompactAdd__</button>
+        </div>
+        <div class="picker-row">
+          <select id="multi-compact-list" multiple size="8"></select>
+          <div class="button-column">
+            <button id="multi-compact-remove" disabled>__MSG_btnCompactRemove__</button>
+            <button id="multi-compact-add-all">__MSG_btnCompactAddAll__</button>
+            <button id="multi-compact-remove-all" disabled>__MSG_btnCompactRemoveAll__</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <button id="run-now" class="primary">__MSG_btnRunNow__</button>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- Scheduler                                                    -->
+    <!-- ============================================================ -->
+    <section id="panel-timer" role="tabpanel" aria-labelledby="tab-timer" aria-hidden="true">
+      <fieldset class="card">
+        <legend>__MSG_timerIntervalEnable__</legend>
+        <label class="check">
+          <input type="checkbox" data-preference="timer_interval_enabled">
+          <span>__MSG_timerIntervalEnable__</span>
+        </label>
+        <div class="field-row indent">
+          <label for="timer-startup">__MSG_timerStartupLabel__</label>
+          <input type="number" id="timer-startup" min="0" max="100000" step="1" data-preference="timer_interval_startup">
+        </div>
+        <div class="field-row indent">
+          <label for="timer-loop">__MSG_timerLoopLabel__</label>
+          <input type="number" id="timer-loop" min="0" max="100000" step="1" data-preference="timer_interval_loop">
+        </div>
+        <p class="hint indent">__MSG_timerIntervalHint__</p>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>__MSG_timerAbsoluteEnable__</legend>
+        <label class="check">
+          <input type="checkbox" data-preference="timer_absolute_enabled">
+          <span>__MSG_timerAbsoluteEnable__</span>
+        </label>
+        <div class="field-row indent">
+          <input type="time" id="timer-absolute" data-preference="timer_absolute">
+        </div>
+        <p class="hint indent">__MSG_timerAbsoluteHint__</p>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>__MSG_legendEmptied__</legend>
+        <div class="tree-layout">
+          <table id="timer-tree" class="tree-table">
+            <thead>
+              <tr class="tree-header">
+                <th>__MSG_colAccount__</th>
+                <th class="tree-checkbox">__MSG_colTrash__</th>
+                <th class="tree-checkbox">__MSG_colJunk__</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="button-column">
+            <button id="timer-trash-select-all">__MSG_btnTrashSelectAll__</button>
+            <button id="timer-trash-clear">__MSG_btnTrashClear__</button>
+            <button id="timer-junk-select-all">__MSG_btnJunkSelectAll__</button>
+            <button id="timer-junk-clear">__MSG_btnJunkClear__</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>__MSG_legendCompact__</legend>
+        <p class="hint">__MSG_labelCompactPicker__</p>
+        <div class="picker-row">
+          <mail-folder-picker id="timer-folder-picker" aria-placeholder="__MSG_folderPickerPlaceholder__"></mail-folder-picker>
+          <button id="timer-compact-add" disabled>__MSG_btnCompactAdd__</button>
+        </div>
+        <div class="picker-row">
+          <select id="timer-compact-list" multiple size="8"></select>
+          <div class="button-column">
+            <button id="timer-compact-remove" disabled>__MSG_btnCompactRemove__</button>
+            <button id="timer-compact-add-all">__MSG_btnCompactAddAll__</button>
+            <button id="timer-compact-remove-all" disabled>__MSG_btnCompactRemoveAll__</button>
+          </div>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- General                                                      -->
+    <!-- ============================================================ -->
+    <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true">
+      <fieldset class="card">
+        <legend>__MSG_settingsSingleCaption__</legend>
+        <label class="check">
+          <input type="checkbox" data-preference="confirm_single_action">
+          <span>__MSG_settingsSingleConfirm__</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>__MSG_settingsMultiCaption__</legend>
+        <label class="check">
+          <input type="checkbox" data-preference="confirm_multi_action">
+          <span>__MSG_settingsMultiConfirm__</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>__MSG_settingsGeneralCaption__</legend>
+        <label class="check">
+          <input type="checkbox" data-preference="notify_summary">
+          <span>__MSG_optNotifySummary__</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" data-preference="notify_errors">
+          <span>__MSG_optNotifyErrors__</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>__MSG_settingsDataCaption__</legend>
+        <div class="field-row">
+          <button id="export-settings">__MSG_btnExport__</button>
+          <button id="import-settings">__MSG_btnImport__</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+        <p id="import-status" class="hint" role="status"></p>
+      </fieldset>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- Statistics                                                   -->
+    <!-- ============================================================ -->
+    <section id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" aria-hidden="true">
+      <div id="stats-empty" class="card" hidden>__MSG_statsNoRuns__</div>
+
+      <fieldset id="stats-last" class="card">
+        <legend>__MSG_statsLast__</legend>
+        <dl class="stats-grid">
+          <dt>__MSG_statFinished__</dt><dd id="stat-finished">–</dd>
+          <dt>__MSG_statDuration__</dt><dd id="stat-duration">–</dd>
+          <dt>__MSG_statAccounts__</dt><dd id="stat-accounts">–</dd>
+          <dt>__MSG_statJunk__</dt><dd id="stat-junk">–</dd>
+          <dt>__MSG_statTrash__</dt><dd id="stat-trash">–</dd>
+          <dt>__MSG_statBytes__</dt><dd id="stat-bytes">–</dd>
+          <dt>__MSG_statErrors__</dt><dd id="stat-errors">–</dd>
+        </dl>
+
+        <table id="stats-accounts" class="tree-table">
+          <caption>__MSG_statsTableCaption__</caption>
+          <thead>
+            <tr class="tree-header">
+              <th>__MSG_colAccountName__</th>
+              <th>__MSG_statJunk__</th>
+              <th>__MSG_statTrash__</th>
+              <th>__MSG_colCompacted__</th>
+              <th>__MSG_statBytes__</th>
+              <th>__MSG_statErrors__</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>__MSG_statsTotals__</legend>
+        <dl class="stats-grid">
+          <dt>__MSG_statRuns__</dt><dd id="total-runs">–</dd>
+          <dt>__MSG_statMessages__</dt><dd id="total-messages">–</dd>
+          <dt>__MSG_statBytes__</dt><dd id="total-bytes">–</dd>
+          <dt>__MSG_statErrors__</dt><dd id="total-errors">–</dd>
+        </dl>
+        <div class="field-row">
+          <button id="reset-stats">__MSG_btnResetStats__</button>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- Diagnostics                                                  -->
+    <!-- ============================================================ -->
+    <section id="panel-diag" role="tabpanel" aria-labelledby="tab-diag" aria-hidden="true">
+      <div class="card">
+        <p class="hint">__MSG_diagHint__</p>
+        <p class="hint">__MSG_diagAutoNote__</p>
+        <label class="check">
+          <input type="checkbox" id="diag-privacy" checked>
+          <span>__MSG_diagPrivacy__</span>
+        </label>
+        <div class="field-row">
+          <button id="diag-run" class="primary">__MSG_diagRun__</button>
+          <button id="diag-copy" disabled>__MSG_diagCopy__</button>
+          <button id="diag-download" disabled>__MSG_diagDownload__</button>
+        </div>
+        <p id="diag-status" class="hint" role="status"></p>
+        <pre id="diag-output" class="diag-report" hidden></pre>
+      </div>
+    </section>
+
+  </main>
+</body>
+
+</html>

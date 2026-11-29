@@ -1,0 +1,342 @@
+{
+  "extensionName": {
+    "message": "MailSweep",
+    "description": "Extension name."
+  },
+  "extensionDescription": {
+    "message": "Sweeps the Trash and Junk folders of multiple accounts and compacts folders — manually, per account, or on a schedule.",
+    "description": "Short description shown in the Add-ons Manager."
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — sweep accounts now",
+    "description": "Tooltip of the main toolbar button."
+  },
+  "commandPurgeNow": {
+    "message": "Sweep accounts now (MultiSweep)",
+    "description": "Description of the keyboard shortcut command."
+  },
+  "menuMulti": {
+    "message": "Sweep accounts now"
+  },
+  "menuTimerInterval": {
+    "message": "Interval timer"
+  },
+  "menuTimerDaily": {
+    "message": "Daily timer"
+  },
+  "menuSettings": {
+    "message": "Settings"
+  },
+  "menuFolderPane": {
+    "message": "Sweep this account"
+  },
+  "confirmSingleTitle": {
+    "message": "Sweep this account?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: empty Trash $TRASH$ · empty Junk $JUNK$ · compact folders $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "Sweep accounts now?"
+  },
+  "confirmMultiBody": {
+    "message": "Empty the Trash of:$TRASH$\n\nEmpty the Junk of:$JUNK$\n\nCompact:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "Yes"
+  },
+  "no": {
+    "message": "No"
+  },
+  "compactWhole": {
+    "message": "(whole account)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep finished"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ account(s) · $JUNK$ junk and $TRASH$ trash messages deleted · $SIZE$ reclaimed · took $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — something failed"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "MailSweep Settings"
+  },
+  "tabSingle": {
+    "message": "Quick Sweep"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "Scheduler"
+  },
+  "tabSettings": {
+    "message": "General"
+  },
+  "tabStats": {
+    "message": "Statistics"
+  },
+  "introSingle": {
+    "message": "Quick Sweep runs on the account you right-click in the folder pane."
+  },
+  "optTrash": {
+    "message": "Empty Trash"
+  },
+  "optJunk": {
+    "message": "Empty Junk"
+  },
+  "optCompact": {
+    "message": "Compact folders"
+  },
+  "legendEmptied": {
+    "message": "Accounts to empty"
+  },
+  "colAccount": {
+    "message": "Account"
+  },
+  "colTrash": {
+    "message": "Trash"
+  },
+  "colJunk": {
+    "message": "Junk"
+  },
+  "btnTrashSelectAll": {
+    "message": "Trash: all"
+  },
+  "btnTrashClear": {
+    "message": "Trash: none"
+  },
+  "btnJunkSelectAll": {
+    "message": "Junk: all"
+  },
+  "btnJunkClear": {
+    "message": "Junk: none"
+  },
+  "legendCompact": {
+    "message": "Folders to compact"
+  },
+  "labelCompactPicker": {
+    "message": "Pick a folder — pick an account root to compact the whole account:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "Choose a folder…"
+  },
+  "btnCompactAdd": {
+    "message": "Add"
+  },
+  "btnCompactRemove": {
+    "message": "Remove"
+  },
+  "btnCompactAddAll": {
+    "message": "Add all accounts"
+  },
+  "btnCompactRemoveAll": {
+    "message": "Remove all"
+  },
+  "btnRunNow": {
+    "message": "Sweep now"
+  },
+  "btnRunNowRunning": {
+    "message": "Sweeping…"
+  },
+  "timerIntervalEnable": {
+    "message": "Run on an interval"
+  },
+  "timerStartupLabel": {
+    "message": "First run, minutes after Thunderbird starts:"
+  },
+  "timerLoopLabel": {
+    "message": "Then repeat every (minutes):"
+  },
+  "timerIntervalHint": {
+    "message": "0 = off. Both fields may be combined: the first run waits for the startup delay, then repeats on the loop interval."
+  },
+  "timerAbsoluteEnable": {
+    "message": "Run once a day at"
+  },
+  "timerAbsoluteHint": {
+    "message": "If Thunderbird was closed at that time, the sweep runs at the first opportunity after startup."
+  },
+  "settingsSingleCaption": {
+    "message": "Quick Sweep"
+  },
+  "settingsSingleConfirm": {
+    "message": "Ask for confirmation before sweeping"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "Ask for confirmation before sweeping"
+  },
+  "settingsGeneralCaption": {
+    "message": "Notifications"
+  },
+  "optNotifySummary": {
+    "message": "Show a summary notification after each sweep"
+  },
+  "optNotifyErrors": {
+    "message": "Show a notification when a sweep hits errors"
+  },
+  "settingsDataCaption": {
+    "message": "Settings backup"
+  },
+  "btnExport": {
+    "message": "Export settings (JSON)"
+  },
+  "btnImport": {
+    "message": "Import settings (JSON)"
+  },
+  "importOk": {
+    "message": "Settings imported."
+  },
+  "importErr": {
+    "message": "Import failed: not a valid MailSweep settings file."
+  },
+  "statsNoRuns": {
+    "message": "No sweep has run yet."
+  },
+  "statsLast": {
+    "message": "Last sweep"
+  },
+  "statFinished": {
+    "message": "Finished"
+  },
+  "statDuration": {
+    "message": "Duration"
+  },
+  "statAccounts": {
+    "message": "Accounts"
+  },
+  "statJunk": {
+    "message": "Junk messages deleted"
+  },
+  "statTrash": {
+    "message": "Trash messages deleted"
+  },
+  "statBytes": {
+    "message": "Disk space reclaimed"
+  },
+  "statErrors": {
+    "message": "Errors"
+  },
+  "statsTotals": {
+    "message": "All-time totals"
+  },
+  "statRuns": {
+    "message": "Sweeps completed"
+  },
+  "statMessages": {
+    "message": "Messages deleted"
+  },
+  "statsTableCaption": {
+    "message": "Per-account detail of the last sweep"
+  },
+  "colAccountName": {
+    "message": "Account"
+  },
+  "colCompacted": {
+    "message": "Folders compacted"
+  },
+  "btnResetStats": {
+    "message": "Reset statistics"
+  },
+  "statsResetOk": {
+    "message": "Statistics reset."
+  },
+  "diagAutoNote": {
+    "message": "The diagnostics run automatically the first time this tab is opened."
+  },
+  "diagCopied": {
+    "message": "Report copied to the clipboard — paste it with Ctrl+V."
+  },
+  "diagCopy": {
+    "message": "Copy report"
+  },
+  "diagDownload": {
+    "message": "Download report (.txt)"
+  },
+  "diagFailed": {
+    "message": "Diagnostics failed"
+  },
+  "diagHint": {
+    "message": "Tests MailSweep's internal functions without touching any message and builds a report with the recent errors. If a sweep fails, run the diagnostics and paste the report into the support conversation."
+  },
+  "diagOpenOptions": {
+    "message": "Could not access the clipboard. The MailSweep settings were opened — use the Diagnostics tab."
+  },
+  "diagPrivacy": {
+    "message": "Hide e-mail addresses in the report"
+  },
+  "diagRun": {
+    "message": "Run diagnostics"
+  },
+  "diagRunning": {
+    "message": "Running diagnostics…"
+  },
+  "menuDiag": {
+    "message": "Copy diagnostics report"
+  },
+  "tabDiagnostics": {
+    "message": "Diagnostics"
+  },
+  "commandCopyDiag": {
+    "message": "Copy the MailSweep diagnostics report to the clipboard",
+    "description": "Description of the copy-diagnostics keyboard shortcut command."
+  },
+  "importPartial": {
+    "message": "Imported, but $1 setting(s) were skipped — details in the console."
+  }
+}

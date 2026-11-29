@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "Vacía las carpetas Papelera y Spam de varias cuentas y compacta carpetas — manualmente, por cuenta o según programación."
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — limpiar cuentas ahora"
+  },
+  "commandPurgeNow": {
+    "message": "Limpiar cuentas ahora (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "Limpiar cuentas ahora"
+  },
+  "menuTimerInterval": {
+    "message": "Temporizador por intervalo"
+  },
+  "menuTimerDaily": {
+    "message": "Temporizador diario"
+  },
+  "menuSettings": {
+    "message": "Ajustes"
+  },
+  "menuFolderPane": {
+    "message": "Limpiar esta cuenta"
+  },
+  "confirmSingleTitle": {
+    "message": "¿Limpiar esta cuenta?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: vaciar Papelera $TRASH$ · vaciar Spam $JUNK$ · compactar carpetas $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "¿Limpiar las cuentas ahora?"
+  },
+  "confirmMultiBody": {
+    "message": "Vaciar la Papelera de:$TRASH$\n\nVaciar el Spam de:$JUNK$\n\nCompactar:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "Sí"
+  },
+  "no": {
+    "message": "No"
+  },
+  "compactWhole": {
+    "message": "(cuenta completa)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep terminado"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ cuenta(s) · $JUNK$ mensajes de spam y $TRASH$ de papelera eliminados · $SIZE$ recuperado · tardó $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — se produjeron fallos"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "Ajustes de MailSweep"
+  },
+  "tabSingle": {
+    "message": "Limpieza rápida"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "Programador"
+  },
+  "tabSettings": {
+    "message": "General"
+  },
+  "tabStats": {
+    "message": "Estadísticas"
+  },
+  "introSingle": {
+    "message": "La limpieza rápida actúa sobre la cuenta marcada con clic derecho en el panel de carpetas."
+  },
+  "optTrash": {
+    "message": "Vaciar Papelera"
+  },
+  "optJunk": {
+    "message": "Vaciar Spam"
+  },
+  "optCompact": {
+    "message": "Compactar carpetas"
+  },
+  "legendEmptied": {
+    "message": "Cuentas a vaciar"
+  },
+  "colAccount": {
+    "message": "Cuenta"
+  },
+  "colTrash": {
+    "message": "Papelera"
+  },
+  "colJunk": {
+    "message": "Spam"
+  },
+  "btnTrashSelectAll": {
+    "message": "Papelera: todas"
+  },
+  "btnTrashClear": {
+    "message": "Papelera: ninguna"
+  },
+  "btnJunkSelectAll": {
+    "message": "Spam: todas"
+  },
+  "btnJunkClear": {
+    "message": "Spam: ninguna"
+  },
+  "legendCompact": {
+    "message": "Carpetas a compactar"
+  },
+  "labelCompactPicker": {
+    "message": "Elija una carpeta — la raíz de una cuenta compacta toda la cuenta:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "Elegir una carpeta…"
+  },
+  "btnCompactAdd": {
+    "message": "Añadir"
+  },
+  "btnCompactRemove": {
+    "message": "Quitar"
+  },
+  "btnCompactAddAll": {
+    "message": "Añadir todas las cuentas"
+  },
+  "btnCompactRemoveAll": {
+    "message": "Quitar todas"
+  },
+  "btnRunNow": {
+    "message": "Limpiar ahora"
+  },
+  "btnRunNowRunning": {
+    "message": "Limpiando…"
+  },
+  "timerIntervalEnable": {
+    "message": "Ejecutar por intervalos"
+  },
+  "timerStartupLabel": {
+    "message": "Primera ejecución, minutos después de iniciar Thunderbird:"
+  },
+  "timerLoopLabel": {
+    "message": "Después repetir cada (minutos):"
+  },
+  "timerIntervalHint": {
+    "message": "0 = desactivado. Ambos campos se pueden combinar: la primera ejecución espera el retraso inicial y luego se repite en el intervalo."
+  },
+  "timerAbsoluteEnable": {
+    "message": "Ejecutar una vez al día a las"
+  },
+  "timerAbsoluteHint": {
+    "message": "Si Thunderbird estaba cerrado a esa hora, la limpieza se ejecuta a la primera oportunidad tras el arranque."
+  },
+  "settingsSingleCaption": {
+    "message": "Limpieza rápida"
+  },
+  "settingsSingleConfirm": {
+    "message": "Pedir confirmación antes de limpiar"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "Pedir confirmación antes de limpiar"
+  },
+  "settingsGeneralCaption": {
+    "message": "Notificaciones"
+  },
+  "optNotifySummary": {
+    "message": "Mostrar una notificación de resumen tras cada limpieza"
+  },
+  "optNotifyErrors": {
+    "message": "Mostrar una notificación cuando una limpieza tenga fallos"
+  },
+  "settingsDataCaption": {
+    "message": "Copia de seguridad de los ajustes"
+  },
+  "btnExport": {
+    "message": "Exportar ajustes (JSON)"
+  },
+  "btnImport": {
+    "message": "Importar ajustes (JSON)"
+  },
+  "importOk": {
+    "message": "Ajustes importados."
+  },
+  "importErr": {
+    "message": "Importación fallida: no es un archivo de ajustes válido de MailSweep."
+  },
+  "statsNoRuns": {
+    "message": "Aún no se ha ejecutado ninguna limpieza."
+  },
+  "statsLast": {
+    "message": "Última limpieza"
+  },
+  "statFinished": {
+    "message": "Terminada"
+  },
+  "statDuration": {
+    "message": "Duración"
+  },
+  "statAccounts": {
+    "message": "Cuentas"
+  },
+  "statJunk": {
+    "message": "Mensajes de spam eliminados"
+  },
+  "statTrash": {
+    "message": "Mensajes de papelera eliminados"
+  },
+  "statBytes": {
+    "message": "Espacio en disco recuperado"
+  },
+  "statErrors": {
+    "message": "Fallos"
+  },
+  "statsTotals": {
+    "message": "Totales acumulados"
+  },
+  "statRuns": {
+    "message": "Limpiezas completadas"
+  },
+  "statMessages": {
+    "message": "Mensajes eliminados"
+  },
+  "statsTableCaption": {
+    "message": "Detalle por cuenta de la última limpieza"
+  },
+  "colAccountName": {
+    "message": "Cuenta"
+  },
+  "colCompacted": {
+    "message": "Carpetas compactadas"
+  },
+  "btnResetStats": {
+    "message": "Restablecer estadísticas"
+  },
+  "statsResetOk": {
+    "message": "Estadísticas restablecidas."
+  },
+  "diagAutoNote": {
+    "message": "El diagnóstico se ejecuta automáticamente la primera vez que se abre esta pestaña."
+  },
+  "diagCopied": {
+    "message": "Informe copiado al portapapeles: pégalo con Ctrl+V."
+  },
+  "diagCopy": {
+    "message": "Copiar informe"
+  },
+  "diagDownload": {
+    "message": "Descargar informe (.txt)"
+  },
+  "diagFailed": {
+    "message": "Error en el diagnóstico"
+  },
+  "diagHint": {
+    "message": "Comprueba las funciones internas de MailSweep sin tocar ningún mensaje y genera un informe con los errores recientes. Si una limpieza falla, ejecuta el diagnóstico y pega el informe en la conversación de soporte."
+  },
+  "diagOpenOptions": {
+    "message": "No se pudo acceder al portapapeles. Se abrió la configuración de MailSweep; usa la pestaña Diagnóstico."
+  },
+  "diagPrivacy": {
+    "message": "Ocultar direcciones de correo en el informe"
+  },
+  "diagRun": {
+    "message": "Ejecutar diagnóstico"
+  },
+  "diagRunning": {
+    "message": "Ejecutando diagnóstico…"
+  },
+  "menuDiag": {
+    "message": "Copiar informe de diagnóstico"
+  },
+  "tabDiagnostics": {
+    "message": "Diagnóstico"
+  },
+  "commandCopyDiag": {
+    "message": "Copia el informe de diagnóstico de MailSweep al portapapeles",
+    "description": "Descripción del atajo de teclado para copiar el diagnóstico."
+  },
+  "importPartial": {
+    "message": "Importado, pero se omitieron $1 configuración(es) — detalles en la consola."
+  }
+}

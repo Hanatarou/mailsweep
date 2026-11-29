@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "يفرّغ مجلدَي المهملات والبريد غير الهام لعدة حسابات ويضغط المجلدات — يدويًا أو لكل حساب أو وفقًا لجدول زمني."
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — تنظيف الحسابات الآن"
+  },
+  "commandPurgeNow": {
+    "message": "تنظيف الحسابات الآن (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "تنظيف الحسابات الآن"
+  },
+  "menuTimerInterval": {
+    "message": "مؤقّت الفواصل"
+  },
+  "menuTimerDaily": {
+    "message": "المؤقّت اليومي"
+  },
+  "menuSettings": {
+    "message": "الإعدادات"
+  },
+  "menuFolderPane": {
+    "message": "تنظيف هذا الحساب"
+  },
+  "confirmSingleTitle": {
+    "message": "تنظيف هذا الحساب؟"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: إفراغ المهملات $TRASH$ · إفراغ غير الهام $JUNK$ · ضغط المجلدات $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "تنظيف الحسابات الآن؟"
+  },
+  "confirmMultiBody": {
+    "message": "إفراغ سلة المهملات لـ:$TRASH$\n\nإفراغ البريد غير الهام لـ:$JUNK$\n\nالضغط:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "نعم"
+  },
+  "no": {
+    "message": "لا"
+  },
+  "compactWhole": {
+    "message": "(الحساب بالكامل)"
+  },
+  "notifySummaryTitle": {
+    "message": "اكتمل MailSweep"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ حساب · حُذفت $JUNK$ رسالة غير هامة و$TRASH$ رسالة مهملات · استُعيد $SIZE$ · استغرق $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — حدثت إخفاقات"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "إعدادات MailSweep"
+  },
+  "tabSingle": {
+    "message": "تنظيف سريع"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "الجدولة"
+  },
+  "tabSettings": {
+    "message": "عام"
+  },
+  "tabStats": {
+    "message": "الإحصاءات"
+  },
+  "introSingle": {
+    "message": "يعمل التنظيف السريع على الحساب الذي تنقر عليه بزر الفأرة الأيمن في لوحة المجلدات."
+  },
+  "optTrash": {
+    "message": "إفراغ المهملات"
+  },
+  "optJunk": {
+    "message": "إفراغ غير الهام"
+  },
+  "optCompact": {
+    "message": "ضغط المجلدات"
+  },
+  "legendEmptied": {
+    "message": "الحسابات المراد إفراغها"
+  },
+  "colAccount": {
+    "message": "الحساب"
+  },
+  "colTrash": {
+    "message": "المهملات"
+  },
+  "colJunk": {
+    "message": "غير الهام"
+  },
+  "btnTrashSelectAll": {
+    "message": "المهملات: الكل"
+  },
+  "btnTrashClear": {
+    "message": "المهملات: لا شيء"
+  },
+  "btnJunkSelectAll": {
+    "message": "غير الهام: الكل"
+  },
+  "btnJunkClear": {
+    "message": "غير الهام: لا شيء"
+  },
+  "legendCompact": {
+    "message": "المجلدات المراد ضغطها"
+  },
+  "labelCompactPicker": {
+    "message": "اختر مجلدًا — اختيار جذر حساب يضغط الحساب بالكامل:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "اختر مجلدًا…"
+  },
+  "btnCompactAdd": {
+    "message": "إضافة"
+  },
+  "btnCompactRemove": {
+    "message": "إزالة"
+  },
+  "btnCompactAddAll": {
+    "message": "إضافة كل الحسابات"
+  },
+  "btnCompactRemoveAll": {
+    "message": "إزالة الكل"
+  },
+  "btnRunNow": {
+    "message": "تنظيف الآن"
+  },
+  "btnRunNowRunning": {
+    "message": "جارٍ التنظيف…"
+  },
+  "timerIntervalEnable": {
+    "message": "التشغيل على فاصل زمني"
+  },
+  "timerStartupLabel": {
+    "message": "أول تشغيل، بالدقائق بعد بدء Thunderbird:"
+  },
+  "timerLoopLabel": {
+    "message": "ثم التكرار كل (بالدقائق):"
+  },
+  "timerIntervalHint": {
+    "message": "0 = معطّل. يمكن جمع الحقلين: أول تشغيل ينتظر تأخير بدء التشغيل ثم يتكرر وفق الفاصل."
+  },
+  "timerAbsoluteEnable": {
+    "message": "التشغيل مرة يوميًا في"
+  },
+  "timerAbsoluteHint": {
+    "message": "إذا كان Thunderbird مغلقًا في ذلك الوقت، يعمل التنظيف في أول فرصة بعد بدء التشغيل."
+  },
+  "settingsSingleCaption": {
+    "message": "تنظيف سريع"
+  },
+  "settingsSingleConfirm": {
+    "message": "طلب التأكيد قبل التنظيف"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "طلب التأكيد قبل التنظيف"
+  },
+  "settingsGeneralCaption": {
+    "message": "الإشعارات"
+  },
+  "optNotifySummary": {
+    "message": "إظهار إشعار ملخص بعد كل تنظيف"
+  },
+  "optNotifyErrors": {
+    "message": "إظهار إشعار عند مصادفة التنظيف لأخطاء"
+  },
+  "settingsDataCaption": {
+    "message": "نسخ احتياطي للإعدادات"
+  },
+  "btnExport": {
+    "message": "تصدير الإعدادات (JSON)"
+  },
+  "btnImport": {
+    "message": "استيراد الإعدادات (JSON)"
+  },
+  "importOk": {
+    "message": "استُوردت الإعدادات."
+  },
+  "importErr": {
+    "message": "فشل الاستيراد: ليس ملف إعدادات MailSweep صالحًا."
+  },
+  "statsNoRuns": {
+    "message": "لم يعمل أي تنظيف بعد."
+  },
+  "statsLast": {
+    "message": "آخر تنظيف"
+  },
+  "statFinished": {
+    "message": "اكتمل في"
+  },
+  "statDuration": {
+    "message": "المدة"
+  },
+  "statAccounts": {
+    "message": "الحسابات"
+  },
+  "statJunk": {
+    "message": "رسائل غير هامة محذوفة"
+  },
+  "statTrash": {
+    "message": "رسائل مهملات محذوفة"
+  },
+  "statBytes": {
+    "message": "مساحة القرص المستعادة"
+  },
+  "statErrors": {
+    "message": "الأخطاء"
+  },
+  "statsTotals": {
+    "message": "إجماليات كل الوقت"
+  },
+  "statRuns": {
+    "message": "عمليات تنظيف مكتملة"
+  },
+  "statMessages": {
+    "message": "رسائل محذوفة"
+  },
+  "statsTableCaption": {
+    "message": "تفاصيل آخر تنظيف لكل حساب"
+  },
+  "colAccountName": {
+    "message": "الحساب"
+  },
+  "colCompacted": {
+    "message": "المجلدات المضغوطة"
+  },
+  "btnResetStats": {
+    "message": "تصفير الإحصاءات"
+  },
+  "statsResetOk": {
+    "message": "صُفّرت الإحصاءات."
+  },
+  "diagAutoNote": {
+    "message": "يعمل التشخيص تلقائيًا عند فتح هذا التبويب لأول مرة."
+  },
+  "diagCopied": {
+    "message": "تم نسخ التقرير إلى الحافظة — الصقه بـ Ctrl+V."
+  },
+  "diagCopy": {
+    "message": "نسخ التقرير"
+  },
+  "diagDownload": {
+    "message": "تنزيل التقرير (.txt)"
+  },
+  "diagFailed": {
+    "message": "فشل التشخيص"
+  },
+  "diagHint": {
+    "message": "يختبر وظائف MailSweep الداخلية دون المساس بأي رسالة وينشئ تقريرًا بالأخطاء الأخيرة. إذا فشل تنظيف، فشغّل التشخيص والصق التقرير في محادثة الدعم."
+  },
+  "diagOpenOptions": {
+    "message": "تعذّر الوصول إلى الحافظة. فُتحت إعدادات MailSweep — استخدم تبويب التشخيص."
+  },
+  "diagPrivacy": {
+    "message": "إخفاء عناوين البريد الإلكتروني في التقرير"
+  },
+  "diagRun": {
+    "message": "تشغيل التشخيص"
+  },
+  "diagRunning": {
+    "message": "جارٍ تشغيل التشخيص…"
+  },
+  "menuDiag": {
+    "message": "نسخ تقرير التشخيص"
+  },
+  "tabDiagnostics": {
+    "message": "التشخيص"
+  },
+  "commandCopyDiag": {
+    "message": "ينسخ تقرير تشخيص MailSweep إلى الحافظة",
+    "description": "وصف أمر اختصار لوحة المفاتيح لنسخ التشخيص."
+  },
+  "importPartial": {
+    "message": "تم الاستيراد ولكن تم تخطي $1 من الإعدادات — التفاصيل في وحدة التحكم."
+  }
+}

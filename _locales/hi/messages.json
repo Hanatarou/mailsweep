@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "कई खातों के कचरा (Trash) और जंक (Junk) फ़ोल्डर खाली करता है और फ़ोल्डर संघनित (compact) करता है — मैन्युअल रूप से, प्रति खाता, या शेड्यूल पर।"
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — अब खातों की सफ़ाई करें"
+  },
+  "commandPurgeNow": {
+    "message": "अब खातों की सफ़ाई करें (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "अब खातों की सफ़ाई करें"
+  },
+  "menuTimerInterval": {
+    "message": "अंतराल टाइमर"
+  },
+  "menuTimerDaily": {
+    "message": "दैनिक टाइमर"
+  },
+  "menuSettings": {
+    "message": "सेटिंग्स"
+  },
+  "menuFolderPane": {
+    "message": "इस खाते की सफ़ाई करें"
+  },
+  "confirmSingleTitle": {
+    "message": "इस खाते की सफ़ाई करें?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: कचरा खाली करें $TRASH$ · जंक खाली करें $JUNK$ · फ़ोल्डर संघनित करें $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "अब खातों की सफ़ाई करें?"
+  },
+  "confirmMultiBody": {
+    "message": "इनका कचरा खाली करें:$TRASH$\n\nइनका जंक खाली करें:$JUNK$\n\nसंघनित करें:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "हाँ"
+  },
+  "no": {
+    "message": "नहीं"
+  },
+  "compactWhole": {
+    "message": "(पूरा खाता)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep पूर्ण हुआ"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ खाता · $JUNK$ जंक और $TRASH$ कचरा संदेश हटाए गए · $SIZE$ खाली किया गया · समय: $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — कुछ विफल रहा"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "MailSweep सेटिंग्स"
+  },
+  "tabSingle": {
+    "message": "त्वरित सफ़ाई"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "शेड्यूलर"
+  },
+  "tabSettings": {
+    "message": "सामान्य"
+  },
+  "tabStats": {
+    "message": "आँकड़े"
+  },
+  "introSingle": {
+    "message": "त्वरित सफ़ाई उस खाते पर चलती है जिस पर आप फ़ोल्डर फलक में राइट-क्लिक करते हैं।"
+  },
+  "optTrash": {
+    "message": "कचरा खाली करें"
+  },
+  "optJunk": {
+    "message": "जंक खाली करें"
+  },
+  "optCompact": {
+    "message": "फ़ोल्डर संघनित करें"
+  },
+  "legendEmptied": {
+    "message": "खाली किए जाने वाले खाते"
+  },
+  "colAccount": {
+    "message": "खाता"
+  },
+  "colTrash": {
+    "message": "कचरा"
+  },
+  "colJunk": {
+    "message": "जंक"
+  },
+  "btnTrashSelectAll": {
+    "message": "कचरा: सभी"
+  },
+  "btnTrashClear": {
+    "message": "कचरा: कोई नहीं"
+  },
+  "btnJunkSelectAll": {
+    "message": "जंक: सभी"
+  },
+  "btnJunkClear": {
+    "message": "जंक: कोई नहीं"
+  },
+  "legendCompact": {
+    "message": "संघनित किए जाने वाले फ़ोल्डर"
+  },
+  "labelCompactPicker": {
+    "message": "एक फ़ोल्डर चुनें — खाता रूट चुनने पर पूरा खाता संघनित होगा:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "एक फ़ोल्डर चुनें…"
+  },
+  "btnCompactAdd": {
+    "message": "जोड़ें"
+  },
+  "btnCompactRemove": {
+    "message": "हटाएँ"
+  },
+  "btnCompactAddAll": {
+    "message": "सभी खाते जोड़ें"
+  },
+  "btnCompactRemoveAll": {
+    "message": "सभी हटाएँ"
+  },
+  "btnRunNow": {
+    "message": "अब सफ़ाई करें"
+  },
+  "btnRunNowRunning": {
+    "message": "सफ़ाई हो रही है…"
+  },
+  "timerIntervalEnable": {
+    "message": "अंतराल पर चलाएँ"
+  },
+  "timerStartupLabel": {
+    "message": "पहली बार, Thunderbird शुरू होने के कितने मिनट बाद:"
+  },
+  "timerLoopLabel": {
+    "message": "फिर हर (मिनट) दोहराएँ:"
+  },
+  "timerIntervalHint": {
+    "message": "0 = बंद। दोनों फ़ील्ड मिलाए जा सकते हैं: पहली बार विलंब के बाद चलता है, फिर अंतराल पर दोहराया जाता है।"
+  },
+  "timerAbsoluteEnable": {
+    "message": "दिन में एक बार इस समय चलाएँ"
+  },
+  "timerAbsoluteHint": {
+    "message": "यदि उस समय Thunderbird बंद था, तो सफ़ाई स्टार्टअप के बाद पहली संभावना पर चलती है।"
+  },
+  "settingsSingleCaption": {
+    "message": "त्वरित सफ़ाई"
+  },
+  "settingsSingleConfirm": {
+    "message": "सफ़ाई से पहले पुष्टि माँगें"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "सफ़ाई से पहले पुष्टि माँगें"
+  },
+  "settingsGeneralCaption": {
+    "message": "सूचनाएँ"
+  },
+  "optNotifySummary": {
+    "message": "हर सफ़ाई के बाद सारांश सूचना दिखाएँ"
+  },
+  "optNotifyErrors": {
+    "message": "सफ़ाई में त्रुटियाँ आने पर सूचना दिखाएँ"
+  },
+  "settingsDataCaption": {
+    "message": "सेटिंग्स बैकअप"
+  },
+  "btnExport": {
+    "message": "सेटिंग्स निर्यात करें (JSON)"
+  },
+  "btnImport": {
+    "message": "सेटिंग्स आयात करें (JSON)"
+  },
+  "importOk": {
+    "message": "सेटिंग्स आयात हो गईं।"
+  },
+  "importErr": {
+    "message": "आयात विफल: मान्य MailSweep सेटिंग्स फ़ाइल नहीं है।"
+  },
+  "statsNoRuns": {
+    "message": "अभी तक कोई सफ़ाई नहीं चली है।"
+  },
+  "statsLast": {
+    "message": "अंतिम सफ़ाई"
+  },
+  "statFinished": {
+    "message": "पूर्ण हुई"
+  },
+  "statDuration": {
+    "message": "अवधि"
+  },
+  "statAccounts": {
+    "message": "खाते"
+  },
+  "statJunk": {
+    "message": "हटाए गए जंक संदेश"
+  },
+  "statTrash": {
+    "message": "हटाए गए कचरा संदेश"
+  },
+  "statBytes": {
+    "message": "पुनःप्राप्त डिस्क स्थान"
+  },
+  "statErrors": {
+    "message": "त्रुटियाँ"
+  },
+  "statsTotals": {
+    "message": "सब समय का कुल योग"
+  },
+  "statRuns": {
+    "message": "पूर्ण सफ़ाइयाँ"
+  },
+  "statMessages": {
+    "message": "हटाए गए संदेश"
+  },
+  "statsTableCaption": {
+    "message": "अंतिम सफ़ाई का प्रति-खाता विवरण"
+  },
+  "colAccountName": {
+    "message": "खाता"
+  },
+  "colCompacted": {
+    "message": "संघनित फ़ोल्डर"
+  },
+  "btnResetStats": {
+    "message": "आँकड़े रीसेट करें"
+  },
+  "statsResetOk": {
+    "message": "आँकड़े रीसेट हो गए।"
+  },
+  "diagAutoNote": {
+    "message": "यह टैब पहली बार खोलने पर डायग्नोस्टिक्स स्वतः चलते हैं।"
+  },
+  "diagCopied": {
+    "message": "रिपोर्ट क्लिपबोर्ड पर कॉपी हो गया — Ctrl+V से पेस्ट करें।"
+  },
+  "diagCopy": {
+    "message": "रिपोर्ट कॉपी करें"
+  },
+  "diagDownload": {
+    "message": "रिपोर्ट डाउनलोड करें (.txt)"
+  },
+  "diagFailed": {
+    "message": "डायग्नोस्टिक्स विफल"
+  },
+  "diagHint": {
+    "message": "किसी संदेश को छुए बिना MailSweep के आंतरिक फ़ंक्शन जाँचता है और हाल की त्रुटियों की एक रिपोर्ट बनाता है। यदि स्वीप विफल हो, तो डायग्नोस्टिक्स चलाएँ और रिपोर्ट को सहायता बातचीत में पेस्ट करें।"
+  },
+  "diagOpenOptions": {
+    "message": "क्लिपबोर्ड तक पहुँच नहीं मिली। MailSweep सेटिंग्स खोल दी गई हैं — डायग्नोस्टिक्स टैब का उपयोग करें।"
+  },
+  "diagPrivacy": {
+    "message": "रिपोर्ट में ई-मेल पते छिपाएँ"
+  },
+  "diagRun": {
+    "message": "डायग्नोस्टिक्स चलाएँ"
+  },
+  "diagRunning": {
+    "message": "डायग्नोस्टिक्स चल रहे हैं…"
+  },
+  "menuDiag": {
+    "message": "डायग्नोस्टिक्स रिपोर्ट कॉपी करें"
+  },
+  "tabDiagnostics": {
+    "message": "डायग्नोस्टिक्स"
+  },
+  "commandCopyDiag": {
+    "message": "MailSweep निदान रिपोर्ट को क्लिपबोर्ड पर कॉपी करता है",
+    "description": "निदान कॉपी करने के कीबोर्ड शॉर्टकट का विवरण।"
+  },
+  "importPartial": {
+    "message": "आयात हुआ, लेकिन $1 सेटिंग छोड़ दी गईं — विवरण कंसोल में।"
+  }
+}

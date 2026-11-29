@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "Mengosongkan folder Sampah dan Spam beberapa akun dan memadatkan folder — secara manual, per akun, atau terjadwal."
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — bersihkan akun sekarang"
+  },
+  "commandPurgeNow": {
+    "message": "Bersihkan akun sekarang (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "Bersihkan akun sekarang"
+  },
+  "menuTimerInterval": {
+    "message": "Pengatur waktu interval"
+  },
+  "menuTimerDaily": {
+    "message": "Pengatur waktu harian"
+  },
+  "menuSettings": {
+    "message": "Pengaturan"
+  },
+  "menuFolderPane": {
+    "message": "Bersihkan akun ini"
+  },
+  "confirmSingleTitle": {
+    "message": "Bersihkan akun ini?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: kosongkan Sampah $TRASH$ · kosongkan Spam $JUNK$ · padatkan folder $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "Bersihkan akun sekarang?"
+  },
+  "confirmMultiBody": {
+    "message": "Kosongkan Sampah milik:$TRASH$\n\nKosongkan Spam milik:$JUNK$\n\nPadatkan:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "Ya"
+  },
+  "no": {
+    "message": "Tidak"
+  },
+  "compactWhole": {
+    "message": "(seluruh akun)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep selesai"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ akun · $JUNK$ pesan spam dan $TRASH$ pesan sampah dihapus · $SIZE$ dipulihkan · waktu: $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — ada yang gagal"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "Pengaturan MailSweep"
+  },
+  "tabSingle": {
+    "message": "Bersih Cepat"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "Penjadwal"
+  },
+  "tabSettings": {
+    "message": "Umum"
+  },
+  "tabStats": {
+    "message": "Statistik"
+  },
+  "introSingle": {
+    "message": "Bersih Cepat berjalan pada akun yang Anda klik kanan di panel folder."
+  },
+  "optTrash": {
+    "message": "Kosongkan Sampah"
+  },
+  "optJunk": {
+    "message": "Kosongkan Spam"
+  },
+  "optCompact": {
+    "message": "Padatkan folder"
+  },
+  "legendEmptied": {
+    "message": "Akun yang dikosongkan"
+  },
+  "colAccount": {
+    "message": "Akun"
+  },
+  "colTrash": {
+    "message": "Sampah"
+  },
+  "colJunk": {
+    "message": "Spam"
+  },
+  "btnTrashSelectAll": {
+    "message": "Sampah: semua"
+  },
+  "btnTrashClear": {
+    "message": "Sampah: tidak ada"
+  },
+  "btnJunkSelectAll": {
+    "message": "Spam: semua"
+  },
+  "btnJunkClear": {
+    "message": "Spam: tidak ada"
+  },
+  "legendCompact": {
+    "message": "Folder yang dipadatkan"
+  },
+  "labelCompactPicker": {
+    "message": "Pilih folder — memilih akar akun akan memadatkan seluruh akun:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "Pilih folder…"
+  },
+  "btnCompactAdd": {
+    "message": "Tambah"
+  },
+  "btnCompactRemove": {
+    "message": "Hapus"
+  },
+  "btnCompactAddAll": {
+    "message": "Tambah semua akun"
+  },
+  "btnCompactRemoveAll": {
+    "message": "Hapus semua"
+  },
+  "btnRunNow": {
+    "message": "Bersihkan sekarang"
+  },
+  "btnRunNowRunning": {
+    "message": "Sedang membersihkan…"
+  },
+  "timerIntervalEnable": {
+    "message": "Jalankan pada interval"
+  },
+  "timerStartupLabel": {
+    "message": "Jalanan pertama, menit setelah Thunderbird mulai:"
+  },
+  "timerLoopLabel": {
+    "message": "Lalu ulangi setiap (menit):"
+  },
+  "timerIntervalHint": {
+    "message": "0 = mati. Kedua kolom dapat digabung: jalanan pertama menunggu jeda pemulaian, lalu berulang pada interval."
+  },
+  "timerAbsoluteEnable": {
+    "message": "Jalankan sekali sehari pukul"
+  },
+  "timerAbsoluteHint": {
+    "message": "Jika Thunderbird tutup pada waktu itu, pembersihan berjalan pada kesempatan pertama setelah mulai."
+  },
+  "settingsSingleCaption": {
+    "message": "Bersih Cepat"
+  },
+  "settingsSingleConfirm": {
+    "message": "Minta konfirmasi sebelum membersihkan"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "Minta konfirmasi sebelum membersihkan"
+  },
+  "settingsGeneralCaption": {
+    "message": "Notifikasi"
+  },
+  "optNotifySummary": {
+    "message": "Tampilkan notifikasi ringkasan setelah setiap pembersihan"
+  },
+  "optNotifyErrors": {
+    "message": "Tampilkan notifikasi saat pembersihan mengalami galat"
+  },
+  "settingsDataCaption": {
+    "message": "Cadangan pengaturan"
+  },
+  "btnExport": {
+    "message": "Ekspor pengaturan (JSON)"
+  },
+  "btnImport": {
+    "message": "Impor pengaturan (JSON)"
+  },
+  "importOk": {
+    "message": "Pengaturan diimpor."
+  },
+  "importErr": {
+    "message": "Impor gagal: bukan berkas pengaturan MailSweep yang valid."
+  },
+  "statsNoRuns": {
+    "message": "Belum ada pembersihan yang berjalan."
+  },
+  "statsLast": {
+    "message": "Pembersihan terakhir"
+  },
+  "statFinished": {
+    "message": "Selesai"
+  },
+  "statDuration": {
+    "message": "Durasi"
+  },
+  "statAccounts": {
+    "message": "Akun"
+  },
+  "statJunk": {
+    "message": "Pesan spam dihapus"
+  },
+  "statTrash": {
+    "message": "Pesan sampah dihapus"
+  },
+  "statBytes": {
+    "message": "Ruang disk dipulihkan"
+  },
+  "statErrors": {
+    "message": "Galat"
+  },
+  "statsTotals": {
+    "message": "Total keseluruhan"
+  },
+  "statRuns": {
+    "message": "Pembersihan selesai"
+  },
+  "statMessages": {
+    "message": "Pesan dihapus"
+  },
+  "statsTableCaption": {
+    "message": "Rincian per akun pembersihan terakhir"
+  },
+  "colAccountName": {
+    "message": "Akun"
+  },
+  "colCompacted": {
+    "message": "Folder dipadatkan"
+  },
+  "btnResetStats": {
+    "message": "Reset statistik"
+  },
+  "statsResetOk": {
+    "message": "Statistik direset."
+  },
+  "diagAutoNote": {
+    "message": "Diagnostik berjalan otomatis saat tab ini pertama kali dibuka."
+  },
+  "diagCopied": {
+    "message": "Laporan disalin ke papan klip — tempel dengan Ctrl+V."
+  },
+  "diagCopy": {
+    "message": "Salin laporan"
+  },
+  "diagDownload": {
+    "message": "Unduh laporan (.txt)"
+  },
+  "diagFailed": {
+    "message": "Diagnostik gagal"
+  },
+  "diagHint": {
+    "message": "Menguji fungsi internal MailSweep tanpa menyentuh pesan apa pun dan membuat laporan berisi kesalahan terbaru. Jika pembersihan gagal, jalankan diagnostik lalu tempelkan laporannya ke percakapan dukungan."
+  },
+  "diagOpenOptions": {
+    "message": "Tidak dapat mengakses papan klip. Pengaturan MailSweep dibuka — gunakan tab Diagnostik."
+  },
+  "diagPrivacy": {
+    "message": "Sembunyikan alamat surel di laporan"
+  },
+  "diagRun": {
+    "message": "Jalankan diagnostik"
+  },
+  "diagRunning": {
+    "message": "Menjalankan diagnostik…"
+  },
+  "menuDiag": {
+    "message": "Salin laporan diagnostik"
+  },
+  "tabDiagnostics": {
+    "message": "Diagnostik"
+  },
+  "commandCopyDiag": {
+    "message": "Menyalin laporan diagnostik MailSweep ke papan klip",
+    "description": "Deskripsi pintasan papan ketik untuk menyalin diagnostik."
+  },
+  "importPartial": {
+    "message": "Diimpor, tetapi $1 pengaturan dilewati — detail di konsol."
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "Inaondoa Taka na Spam za akaunti nyingi na kufinyanga folda — kwa mkono, kwa kila akaunti, au kwa ratiba."
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — safisha akaunti sasa"
+  },
+  "commandPurgeNow": {
+    "message": "Safisha akaunti sasa (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "Safisha akaunti sasa"
+  },
+  "menuTimerInterval": {
+    "message": "Kipima muda cha kipindi"
+  },
+  "menuTimerDaily": {
+    "message": "Kipima muda cha kila siku"
+  },
+  "menuSettings": {
+    "message": "Mipangilio"
+  },
+  "menuFolderPane": {
+    "message": "Safisha akaunti hii"
+  },
+  "confirmSingleTitle": {
+    "message": "Usafishe akaunti hii?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: ondoa Taka $TRASH$ · ondoa Spam $JUNK$ · finyanga folda $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "Usafishe akaunti sasa?"
+  },
+  "confirmMultiBody": {
+    "message": "Ondoa Taka za:$TRASH$\n\nOndoa Spam za:$JUNK$\n\nFinyanga:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "Ndiyo"
+  },
+  "no": {
+    "message": "Hapana"
+  },
+  "compactWhole": {
+    "message": "(akaunti yote)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep imekamilika"
+  },
+  "notifySummaryBody": {
+    "message": "Akaunti $ACCOUNTS$ · ujumbe $JUNK$ wa spam na $TRASH$ wa taka umefutwa · $SIZE$ imerudishwa · muda: $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — kuna kilishindikana"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "Mipangilio ya MailSweep"
+  },
+  "tabSingle": {
+    "message": "Usafishaji wa Haraka"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "Ratiba"
+  },
+  "tabSettings": {
+    "message": "Kwa ujumla"
+  },
+  "tabStats": {
+    "message": "Takwimu"
+  },
+  "introSingle": {
+    "message": "Usafishaji wa Haraka unafanyika kwenye akaunti unayobofya kwa kitufe cha kulia katika paneli ya folda."
+  },
+  "optTrash": {
+    "message": "Ondoa Taka"
+  },
+  "optJunk": {
+    "message": "Ondoa Spam"
+  },
+  "optCompact": {
+    "message": "Finyanga folda"
+  },
+  "legendEmptied": {
+    "message": "Akaunti za kuondolewa"
+  },
+  "colAccount": {
+    "message": "Akaunti"
+  },
+  "colTrash": {
+    "message": "Taka"
+  },
+  "colJunk": {
+    "message": "Spam"
+  },
+  "btnTrashSelectAll": {
+    "message": "Taka: zote"
+  },
+  "btnTrashClear": {
+    "message": "Taka: hakuna"
+  },
+  "btnJunkSelectAll": {
+    "message": "Spam: zote"
+  },
+  "btnJunkClear": {
+    "message": "Spam: hakuna"
+  },
+  "legendCompact": {
+    "message": "Folda za kufinyanga"
+  },
+  "labelCompactPicker": {
+    "message": "Chagua folda — kuchagua mzizi wa akaunti kunafinyanga akaunti yote:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "Chagua folda…"
+  },
+  "btnCompactAdd": {
+    "message": "Ongeza"
+  },
+  "btnCompactRemove": {
+    "message": "Ondoa"
+  },
+  "btnCompactAddAll": {
+    "message": "Ongeza akaunti zote"
+  },
+  "btnCompactRemoveAll": {
+    "message": "Ondoa zote"
+  },
+  "btnRunNow": {
+    "message": "Safisha sasa"
+  },
+  "btnRunNowRunning": {
+    "message": "Inasafisha…"
+  },
+  "timerIntervalEnable": {
+    "message": "Endesha kwa kipindi"
+  },
+  "timerStartupLabel": {
+    "message": "Uendeshaji wa kwanza, dakika baada ya Thunderbird kuanza:"
+  },
+  "timerLoopLabel": {
+    "message": "Kisha rudia kila (dakika):"
+  },
+  "timerIntervalHint": {
+    "message": "0 = imezimwa. Sehemu zote mbili zinaweza kuchanganywa: uendeshaji wa kwanza husubiri ucheleweshaji, kisha unarudia kwa kipindi."
+  },
+  "timerAbsoluteEnable": {
+    "message": "Endesha mara moja kwa siku saa"
+  },
+  "timerAbsoluteHint": {
+    "message": "Ikiwa Thunderbird ilikuwa imefungwa wakati huo, usafishaji unaendelea katika fursa ya kwanza baada ya kuanza."
+  },
+  "settingsSingleCaption": {
+    "message": "Usafishaji wa Haraka"
+  },
+  "settingsSingleConfirm": {
+    "message": "Uliza uthibitisho kabla ya kusafisha"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "Uliza uthibitisho kabla ya kusafisha"
+  },
+  "settingsGeneralCaption": {
+    "message": "Arifa"
+  },
+  "optNotifySummary": {
+    "message": "Onyesha arifa ya muhtasari baada ya kila usafishaji"
+  },
+  "optNotifyErrors": {
+    "message": "Onyesha arifa usafishaji ukikumbana na makosa"
+  },
+  "settingsDataCaption": {
+    "message": "Hifadhi ya mipangilio"
+  },
+  "btnExport": {
+    "message": "Hamisha mipangilio (JSON)"
+  },
+  "btnImport": {
+    "message": "Ingiza mipangilio (JSON)"
+  },
+  "importOk": {
+    "message": "Mipangilio imeingizwa."
+  },
+  "importErr": {
+    "message": "Kuingiza kumeshindikana: si faili halali ya mipangilio ya MailSweep."
+  },
+  "statsNoRuns": {
+    "message": "Hakuna usafishaji uliofanya kazi bado."
+  },
+  "statsLast": {
+    "message": "Usafishaji wa mwisho"
+  },
+  "statFinished": {
+    "message": "Umekamilika"
+  },
+  "statDuration": {
+    "message": "Muda"
+  },
+  "statAccounts": {
+    "message": "Akaunti"
+  },
+  "statJunk": {
+    "message": "Ujumbe wa spam uliofutwa"
+  },
+  "statTrash": {
+    "message": "Ujumbe wa taka uliofutwa"
+  },
+  "statBytes": {
+    "message": "Nafasi ya diski iliyorudishwa"
+  },
+  "statErrors": {
+    "message": "Makosa"
+  },
+  "statsTotals": {
+    "message": "Jumla ya muda wote"
+  },
+  "statRuns": {
+    "message": "Usafishaji uliokamilika"
+  },
+  "statMessages": {
+    "message": "Ujumbe uliofutwa"
+  },
+  "statsTableCaption": {
+    "message": "Maelezo ya kila akaunti ya usafishaji wa mwisho"
+  },
+  "colAccountName": {
+    "message": "Akaunti"
+  },
+  "colCompacted": {
+    "message": "Folda zilizofinyangwa"
+  },
+  "btnResetStats": {
+    "message": "Anza upya takwimu"
+  },
+  "statsResetOk": {
+    "message": "Takwimu zimeanzishwa upya."
+  },
+  "diagAutoNote": {
+    "message": "Uchunguzi unaendeshwa kiotomatiki mara ya kwanza kichupo hiki kinapofunguliwa."
+  },
+  "diagCopied": {
+    "message": "Ripoti imenakiliwa kwenye ubao wa kunakili — bandika kwa Ctrl+V."
+  },
+  "diagCopy": {
+    "message": "Nakili ripoti"
+  },
+  "diagDownload": {
+    "message": "Pakua ripoti (.txt)"
+  },
+  "diagFailed": {
+    "message": "Uchunguzi umeshindikana"
+  },
+  "diagHint": {
+    "message": "Huchunguza kazi za ndani za MailSweep bila kugusa ujumbe wowote na hutengeneza ripoti ya makosa ya karibuni. Ikiwa usafi unashindwa, endesha uchunguzi kisha ambatanisha ripoti kwenye mazungumzo ya usaidizi."
+  },
+  "diagOpenOptions": {
+    "message": "Imeshindwa kufikia ubao wa kunakili. Mipangilio ya MailSweep imefunguliwa — tumia kichupo cha Uchunguzi."
+  },
+  "diagPrivacy": {
+    "message": "Ficha anwani za barua pepe kwenye ripoti"
+  },
+  "diagRun": {
+    "message": "Endesha uchunguzi"
+  },
+  "diagRunning": {
+    "message": "Uchunguzi unaendelea…"
+  },
+  "menuDiag": {
+    "message": "Nakili ripoti ya uchunguzi"
+  },
+  "tabDiagnostics": {
+    "message": "Uchunguzi"
+  },
+  "commandCopyDiag": {
+    "message": "Nakili ripoti ya uchunguzi wa MailSweep kwenye ubao wa kunakili",
+    "description": "Maelezo ya njia ya mkato ya kunakili uchunguzi."
+  },
+  "importPartial": {
+    "message": "Imeagizwa, lakini $1 mipangilio ilirukwa — maelezo kwenye konsoli."
+  }
+}

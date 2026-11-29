@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "Очищает папки «Корзина» и «Спам» нескольких учётных записей и уплотняет папки — вручную, по учётной записи или по расписанию."
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — очистить учётные записи сейчас"
+  },
+  "commandPurgeNow": {
+    "message": "Очистить учётные записи сейчас (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "Очистить учётные записи сейчас"
+  },
+  "menuTimerInterval": {
+    "message": "Таймер по интервалу"
+  },
+  "menuTimerDaily": {
+    "message": "Ежедневный таймер"
+  },
+  "menuSettings": {
+    "message": "Настройки"
+  },
+  "menuFolderPane": {
+    "message": "Очистить эту учётную запись"
+  },
+  "confirmSingleTitle": {
+    "message": "Очистить эту учётную запись?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: очистить Корзину $TRASH$ · очистить Спам $JUNK$ · уплотнить папки $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "Очистить учётные записи сейчас?"
+  },
+  "confirmMultiBody": {
+    "message": "Очистить Корзину у:$TRASH$\n\nОчистить Спам у:$JUNK$\n\nУплотнить:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "Да"
+  },
+  "no": {
+    "message": "Нет"
+  },
+  "compactWhole": {
+    "message": "(вся учётная запись)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep завершён"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ учётн. записей · удалено писем: спам $JUNK$, корзина $TRASH$ · освобождено $SIZE$ · заняло $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — возникли ошибки"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "Настройки MailSweep"
+  },
+  "tabSingle": {
+    "message": "Быстрая очистка"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "Планировщик"
+  },
+  "tabSettings": {
+    "message": "Общие"
+  },
+  "tabStats": {
+    "message": "Статистика"
+  },
+  "introSingle": {
+    "message": "Быстрая очистка действует на учётную запись, по которой вы щёлкнули правой кнопкой в панели папок."
+  },
+  "optTrash": {
+    "message": "Очищать Корзину"
+  },
+  "optJunk": {
+    "message": "Очищать Спам"
+  },
+  "optCompact": {
+    "message": "Уплотнять папки"
+  },
+  "legendEmptied": {
+    "message": "Учётные записи для очистки"
+  },
+  "colAccount": {
+    "message": "Учётная запись"
+  },
+  "colTrash": {
+    "message": "Корзина"
+  },
+  "colJunk": {
+    "message": "Спам"
+  },
+  "btnTrashSelectAll": {
+    "message": "Корзина: все"
+  },
+  "btnTrashClear": {
+    "message": "Корзина: ни одной"
+  },
+  "btnJunkSelectAll": {
+    "message": "Спам: все"
+  },
+  "btnJunkClear": {
+    "message": "Спам: ни одной"
+  },
+  "legendCompact": {
+    "message": "Папки для уплотнения"
+  },
+  "labelCompactPicker": {
+    "message": "Выберите папку — корень учётной записи уплотняет её целиком:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "Выбрать папку…"
+  },
+  "btnCompactAdd": {
+    "message": "Добавить"
+  },
+  "btnCompactRemove": {
+    "message": "Убрать"
+  },
+  "btnCompactAddAll": {
+    "message": "Добавить все учётные записи"
+  },
+  "btnCompactRemoveAll": {
+    "message": "Убрать все"
+  },
+  "btnRunNow": {
+    "message": "Очистить сейчас"
+  },
+  "btnRunNowRunning": {
+    "message": "Выполняется…"
+  },
+  "timerIntervalEnable": {
+    "message": "Запускать по интервалу"
+  },
+  "timerStartupLabel": {
+    "message": "Первый запуск, минут после старта Thunderbird:"
+  },
+  "timerLoopLabel": {
+    "message": "Затем повторять каждые (минут):"
+  },
+  "timerIntervalHint": {
+    "message": "0 = выключено. Поля можно сочетать: первый запуск ждёт задержки старта, затем повторяется по интервалу."
+  },
+  "timerAbsoluteEnable": {
+    "message": "Запускать раз в день в"
+  },
+  "timerAbsoluteHint": {
+    "message": "Если Thunderbird в это время был закрыт, очистка выполняется при первой возможности после запуска."
+  },
+  "settingsSingleCaption": {
+    "message": "Быстрая очистка"
+  },
+  "settingsSingleConfirm": {
+    "message": "Запрашивать подтверждение перед очисткой"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "Запрашивать подтверждение перед очисткой"
+  },
+  "settingsGeneralCaption": {
+    "message": "Уведомления"
+  },
+  "optNotifySummary": {
+    "message": "Показывать сводное уведомление после каждой очистки"
+  },
+  "optNotifyErrors": {
+    "message": "Показывать уведомление при ошибках во время очистки"
+  },
+  "settingsDataCaption": {
+    "message": "Резервная копия настроек"
+  },
+  "btnExport": {
+    "message": "Экспортировать настройки (JSON)"
+  },
+  "btnImport": {
+    "message": "Импортировать настройки (JSON)"
+  },
+  "importOk": {
+    "message": "Настройки импортированы."
+  },
+  "importErr": {
+    "message": "Импорт не удался: файл не является допустимым файлом настроек MailSweep."
+  },
+  "statsNoRuns": {
+    "message": "Очистка ещё не выполнялась."
+  },
+  "statsLast": {
+    "message": "Последняя очистка"
+  },
+  "statFinished": {
+    "message": "Завершена"
+  },
+  "statDuration": {
+    "message": "Длительность"
+  },
+  "statAccounts": {
+    "message": "Учётные записи"
+  },
+  "statJunk": {
+    "message": "Удалено писем из Спама"
+  },
+  "statTrash": {
+    "message": "Удалено писем из Корзины"
+  },
+  "statBytes": {
+    "message": "Освобождено места"
+  },
+  "statErrors": {
+    "message": "Ошибки"
+  },
+  "statsTotals": {
+    "message": "Суммарно за всё время"
+  },
+  "statRuns": {
+    "message": "Выполненных очисток"
+  },
+  "statMessages": {
+    "message": "Удалено писем"
+  },
+  "statsTableCaption": {
+    "message": "Детали по учётным записям последней очистки"
+  },
+  "colAccountName": {
+    "message": "Учётная запись"
+  },
+  "colCompacted": {
+    "message": "Уплотнено папок"
+  },
+  "btnResetStats": {
+    "message": "Сбросить статистику"
+  },
+  "statsResetOk": {
+    "message": "Статистика сброшена."
+  },
+  "diagAutoNote": {
+    "message": "Диагностика запускается автоматически при первом открытии этой вкладки."
+  },
+  "diagCopied": {
+    "message": "Отчёт скопирован в буфер обмена — вставьте его Ctrl+V."
+  },
+  "diagCopy": {
+    "message": "Копировать отчёт"
+  },
+  "diagDownload": {
+    "message": "Скачать отчёт (.txt)"
+  },
+  "diagFailed": {
+    "message": "Сбой диагностики"
+  },
+  "diagHint": {
+    "message": "Проверяет внутренние функции MailSweep, не затрагивая ни одного сообщения, и составляет отчёт с недавними ошибками. Если очистка не удалась, запустите диагностику и вставьте отчёт в чат поддержки."
+  },
+  "diagOpenOptions": {
+    "message": "Не удалось получить доступ к буферу обмена. Открыты настройки MailSweep — используйте вкладку «Диагностика»."
+  },
+  "diagPrivacy": {
+    "message": "Скрыть адреса электронной почты в отчёте"
+  },
+  "diagRun": {
+    "message": "Запустить диагностику"
+  },
+  "diagRunning": {
+    "message": "Идёт диагностика…"
+  },
+  "menuDiag": {
+    "message": "Копировать отчёт диагностики"
+  },
+  "tabDiagnostics": {
+    "message": "Диагностика"
+  },
+  "commandCopyDiag": {
+    "message": "Копирует диагностический отчёт MailSweep в буфер обмена",
+    "description": "Описание сочетания клавиш для копирования диагностики."
+  },
+  "importPartial": {
+    "message": "Импортировано, но пропущено настроек: $1 — подробности в консоли."
+  }
+}

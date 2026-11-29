@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "Esvazia as pastas Lixeira e Spam de várias contas e compacta pastas — manualmente, por conta ou por agendamento."
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — varrer contas agora"
+  },
+  "commandPurgeNow": {
+    "message": "Varrer contas agora (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "Varrer contas agora"
+  },
+  "menuTimerInterval": {
+    "message": "Temporizador por intervalo"
+  },
+  "menuTimerDaily": {
+    "message": "Temporizador diário"
+  },
+  "menuSettings": {
+    "message": "Configurações"
+  },
+  "menuFolderPane": {
+    "message": "Varrer esta conta"
+  },
+  "confirmSingleTitle": {
+    "message": "Varrer esta conta?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: esvaziar Lixeira $TRASH$ · esvaziar Spam $JUNK$ · compactar pastas $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "Varrer as contas agora?"
+  },
+  "confirmMultiBody": {
+    "message": "Esvaziar a Lixeira de:$TRASH$\n\nEsvaziar o Spam de:$JUNK$\n\nCompactar:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "Sim"
+  },
+  "no": {
+    "message": "Não"
+  },
+  "compactWhole": {
+    "message": "(conta inteira)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep concluído"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ conta(s) · $JUNK$ mensagens de Spam e $TRASH$ de Lixeira apagadas · $SIZE$ recuperados · levou $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — ocorreram falhas"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "Configurações do MailSweep"
+  },
+  "tabSingle": {
+    "message": "Varredura rápida"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "Agendador"
+  },
+  "tabSettings": {
+    "message": "Geral"
+  },
+  "tabStats": {
+    "message": "Estatísticas"
+  },
+  "introSingle": {
+    "message": "A varredura rápida atua na conta clicada com o botão direito no painel de pastas."
+  },
+  "optTrash": {
+    "message": "Esvaziar Lixeira"
+  },
+  "optJunk": {
+    "message": "Esvaziar Spam"
+  },
+  "optCompact": {
+    "message": "Compactar pastas"
+  },
+  "legendEmptied": {
+    "message": "Contas a esvaziar"
+  },
+  "colAccount": {
+    "message": "Conta"
+  },
+  "colTrash": {
+    "message": "Lixeira"
+  },
+  "colJunk": {
+    "message": "Spam"
+  },
+  "btnTrashSelectAll": {
+    "message": "Lixeira: todas"
+  },
+  "btnTrashClear": {
+    "message": "Lixeira: nenhuma"
+  },
+  "btnJunkSelectAll": {
+    "message": "Spam: todas"
+  },
+  "btnJunkClear": {
+    "message": "Spam: nenhuma"
+  },
+  "legendCompact": {
+    "message": "Pastas a compactar"
+  },
+  "labelCompactPicker": {
+    "message": "Escolha uma pasta — a raiz de uma conta compacta a conta inteira:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "Escolher uma pasta…"
+  },
+  "btnCompactAdd": {
+    "message": "Adicionar"
+  },
+  "btnCompactRemove": {
+    "message": "Remover"
+  },
+  "btnCompactAddAll": {
+    "message": "Adicionar todas as contas"
+  },
+  "btnCompactRemoveAll": {
+    "message": "Remover todas"
+  },
+  "btnRunNow": {
+    "message": "Varrer agora"
+  },
+  "btnRunNowRunning": {
+    "message": "Varrendo…"
+  },
+  "timerIntervalEnable": {
+    "message": "Executar em intervalos"
+  },
+  "timerStartupLabel": {
+    "message": "Primeira execução, minutos após o Thunderbird iniciar:"
+  },
+  "timerLoopLabel": {
+    "message": "Depois repetir a cada (minutos):"
+  },
+  "timerIntervalHint": {
+    "message": "0 = desligado. Os campos podem ser combinados: a primeira execução espera o atraso inicial e depois se repete no intervalo."
+  },
+  "timerAbsoluteEnable": {
+    "message": "Executar uma vez por dia às"
+  },
+  "timerAbsoluteHint": {
+    "message": "Se o Thunderbird estava fechado nesse horário, a varredura acontece na primeira oportunidade após a inicialização."
+  },
+  "settingsSingleCaption": {
+    "message": "Varredura rápida"
+  },
+  "settingsSingleConfirm": {
+    "message": "Pedir confirmação antes de varrer"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "Pedir confirmação antes de varrer"
+  },
+  "settingsGeneralCaption": {
+    "message": "Notificações"
+  },
+  "optNotifySummary": {
+    "message": "Mostrar notificação de resumo após cada varredura"
+  },
+  "optNotifyErrors": {
+    "message": "Mostrar notificação quando uma varredura tiver falhas"
+  },
+  "settingsDataCaption": {
+    "message": "Cópia de segurança das configurações"
+  },
+  "btnExport": {
+    "message": "Exportar configurações (JSON)"
+  },
+  "btnImport": {
+    "message": "Importar configurações (JSON)"
+  },
+  "importOk": {
+    "message": "Configurações importadas."
+  },
+  "importErr": {
+    "message": "Falha na importação: arquivo de configurações do MailSweep inválido."
+  },
+  "statsNoRuns": {
+    "message": "Nenhuma varredura executada ainda."
+  },
+  "statsLast": {
+    "message": "Última varredura"
+  },
+  "statFinished": {
+    "message": "Concluída"
+  },
+  "statDuration": {
+    "message": "Duração"
+  },
+  "statAccounts": {
+    "message": "Contas"
+  },
+  "statJunk": {
+    "message": "Mensagens de Spam apagadas"
+  },
+  "statTrash": {
+    "message": "Mensagens de Lixeira apagadas"
+  },
+  "statBytes": {
+    "message": "Espaço em disco recuperado"
+  },
+  "statErrors": {
+    "message": "Falhas"
+  },
+  "statsTotals": {
+    "message": "Totais gerais"
+  },
+  "statRuns": {
+    "message": "Varreduras concluídas"
+  },
+  "statMessages": {
+    "message": "Mensagens apagadas"
+  },
+  "statsTableCaption": {
+    "message": "Detalhe por conta da última varredura"
+  },
+  "colAccountName": {
+    "message": "Conta"
+  },
+  "colCompacted": {
+    "message": "Pastas compactadas"
+  },
+  "btnResetStats": {
+    "message": "Zerar estatísticas"
+  },
+  "statsResetOk": {
+    "message": "Estatísticas zeradas."
+  },
+  "diagAutoNote": {
+    "message": "O diagnóstico é executado automaticamente na primeira vez em que esta aba é aberta."
+  },
+  "diagCopied": {
+    "message": "Relatório copiado para a área de transferência — cole com Ctrl+V."
+  },
+  "diagCopy": {
+    "message": "Copiar relatório"
+  },
+  "diagDownload": {
+    "message": "Baixar relatório (.txt)"
+  },
+  "diagFailed": {
+    "message": "Falha no diagnóstico"
+  },
+  "diagHint": {
+    "message": "Testa as funções internas do MailSweep sem tocar em nenhuma mensagem e gera um relatório com os erros recentes. Se uma varredura falhar, execute o diagnóstico e cole o relatório na conversa de suporte."
+  },
+  "diagOpenOptions": {
+    "message": "Não foi possível acessar a área de transferência. As configurações do MailSweep foram abertas — use a aba Diagnóstico."
+  },
+  "diagPrivacy": {
+    "message": "Ocultar endereços de e-mail no relatório"
+  },
+  "diagRun": {
+    "message": "Executar diagnóstico"
+  },
+  "diagRunning": {
+    "message": "Executando diagnóstico…"
+  },
+  "menuDiag": {
+    "message": "Copiar relatório de diagnóstico"
+  },
+  "tabDiagnostics": {
+    "message": "Diagnóstico"
+  },
+  "commandCopyDiag": {
+    "message": "Copia o relatório de diagnóstico do MailSweep para a área de transferência",
+    "description": "Descrição do comando de teclado para copiar o diagnóstico."
+  },
+  "importPartial": {
+    "message": "Importado, mas $1 configuração(ões) foram ignoradas — detalhes no console."
+  }
+}

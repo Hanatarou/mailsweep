@@ -1,0 +1,180 @@
+[
+  {
+    "namespace": "MailSweep",
+    "types": [
+      {
+        "id": "SweepResult",
+        "type": "object",
+        "description": "Outcome of a single sweep operation on one folder or account. Failed operations are reported through this object instead of throwing, so one broken account can never abort the whole run.",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "true when the operation finished without errors."
+          },
+          "deleted": {
+            "type": "number",
+            "optional": true,
+            "description": "Number of messages deleted (emptyJunk / emptyTrash only)."
+          },
+          "bytes": {
+            "type": "number",
+            "optional": true,
+            "description": "Estimated disk bytes reclaimed by compaction (compact only)."
+          },
+          "error": {
+            "type": "string",
+            "optional": true,
+            "description": "Human-readable description of the first failure, if any."
+          }
+        }
+      },
+      {
+        "id": "DiagReport",
+        "type": "object",
+        "description": "Non-destructive capability report collected in the parent process: runtime environment, sandbox globals, chrome-module import probes, the account manager view of every account, and which native folder operations exist. Sections are independent — a section that could not be collected reports its own error instead of failing the whole report.",
+        "properties": {
+          "app": {
+            "type": "any",
+            "description": "Thunderbird name/version/platform/ABI/locale and the extension version."
+          },
+          "globals": {
+            "type": "any",
+            "description": "typeof of each sandbox global the experiment API relies on (Services, Ci, Cc, …)."
+          },
+          "modules": {
+            "type": "any",
+            "description": "One {name, ok, error, note} row per probed chrome module, documenting which resource:///modules/ files exist on this Thunderbird build. A failing row that carries a note is an EXPECTED absence (module removed upstream, probed deliberately) — render it as GONE, not FAIL."
+          },
+          "accountManager": {
+            "type": "any",
+            "description": "{ok, accountCount, error} — availability of the XPCOM account manager."
+          },
+          "accounts": {
+            "type": "any",
+            "description": "Per-account rows: key, type, display name, root URI, Junk/Trash folders with message counts and reclaimable bytes."
+          },
+          "operations": {
+            "type": "any",
+            "description": "Which native nsIMsgFolder operations (emptyTrash, deleteMessages, compact, compactAll, …) exist on a real folder of this build."
+          },
+          "menuProbe": {
+            "type": "any",
+            "optional": true,
+            "description": "Live DOM state of the most recent mail:3pane window: which Tools-menu candidate id matched (tasksMenu/menu_Tools), popup child count, how many injected nodes survive, and whether the classic menu bar is hidden (autohide). Null when no window is open; {error} when the probe fails."
+          },
+          "fatal": {
+            "type": "string",
+            "optional": true,
+            "description": "Present only when report collection itself failed."
+          }
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "emptyJunk",
+        "type": "function",
+        "description": "Empties every Junk folder of the account the given folder belongs to. Root folders of unified (smart) accounts recursively empty the real Junk folders behind them. Messages are deleted permanently (deleteStorage), in batches, never moved to the recipient's Trash.",
+        "async": true,
+        "parameters": [
+          {
+            "name": "selectedFolder",
+            "$ref": "folders.MailFolder"
+          }
+        ],
+        "returns": { "$ref": "SweepResult" }
+      },
+      {
+        "name": "emptyTrash",
+        "type": "function",
+        "description": "Empties the Trash folder of the account the given folder belongs to. Root folders of unified (smart) accounts empty the Trash of every real server.",
+        "async": true,
+        "parameters": [
+          {
+            "name": "selectedFolder",
+            "$ref": "folders.MailFolder"
+          }
+        ],
+        "returns": { "$ref": "SweepResult" }
+      },
+      {
+        "name": "compact",
+        "type": "function",
+        "description": "Compacts the given folder, or — when a root folder is passed — every folder of that account. Automatically retries when Thunderbird reports a blocked compaction (pending IMAP offline operations, NS_MSG_ERROR_BLOCKED_COMPACTION) until the folder syncs or a timeout is reached.",
+        "async": true,
+        "parameters": [
+          {
+            "name": "selectedFolder",
+            "$ref": "folders.MailFolder"
+          }
+        ],
+        "returns": { "$ref": "SweepResult" }
+      },
+      {
+        "name": "diagnose",
+        "type": "function",
+        "description": "Collects a non-destructive capability report: environment, sandbox globals, module import probes, per-account folder state and available native operations. Makes no changes to any mailbox. Used by the Diagnostics tab of the settings page.",
+        "async": true,
+        "parameters": [],
+        "returns": { "$ref": "DiagReport" }
+      },
+      {
+        "name": "injectToolsMenu",
+        "type": "function",
+        "description": "Adds a native submenu (labelled with rootLabel) to the menu bar Tools menu and to the app menu Tools view of every open mail window, and wires every entry to onMenuCommand. A previous injection is removed first. Returns {ok, value:{inserted, parent, windows, failedWindows, appMenuWindows}} or {ok:false, error}.",
+        "async": true,
+        "parameters": [
+          {
+            "name": "spec",
+            "type": "object",
+            "description": "{rootLabel: string, entries: [{id, label, command, type?, checked?}]} — labels are pre-localised by the extension side (the experiment sandbox has no i18n). Every property is optional at the schema level: Thunderbird's experiment schema requires object properties unless explicitly marked \"optional\", and separators carry only {type}, plain items carry no {checked}. The implementation validates the real shape itself.",
+            "properties": {
+              "rootLabel": {
+                "type": "string",
+                "optional": true,
+                "description": "Label of the submenu itself (the extension's localised name)."
+              },
+              "entries": {
+                "type": "array",
+                "optional": true,
+                "description": "Ordered entries; {type: 'separator'} renders a menuseparator, anything else a menuitem.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string", "optional": true },
+                    "label": { "type": "string", "optional": true },
+                    "command": { "type": "string", "optional": true },
+                    "type": { "type": "string", "optional": true },
+                    "checked": { "type": "boolean", "optional": true }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "returns": { "type": "any" }
+      },
+      {
+        "name": "confirm",
+        "type": "function",
+        "description": "Shows a native confirmation dialog in front of the most recent 3-pane window. Returns true when the user accepted.",
+        "async": true,
+        "parameters": [
+          { "name": "dialogTitle", "type": "string" },
+          { "name": "dialogMessage", "type": "string" }
+        ],
+        "returns": { "type": "boolean" }
+      }
+    ],
+    "events": [
+      {
+        "name": "onMenuCommand",
+        "type": "function",
+        "description": "Fired when the user clicks an entry of the natively injected Tools submenu (see injectToolsMenu). The single argument is the command string of the clicked entry.",
+        "parameters": [
+          { "name": "command", "type": "string" }
+        ]
+      }
+    ]
+  }
+]

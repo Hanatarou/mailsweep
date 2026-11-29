@@ -1,0 +1,338 @@
+{
+  "extensionName": {
+    "message": "MailSweep"
+  },
+  "extensionDescription": {
+    "message": "Birden fazla hesabın Çöp Kutusu ve Önemsiz klasörlerini boşaltır ve klasörleri sıkıştırır — elle, hesap başına veya zamanlanmış olarak."
+  },
+  "toolbarButtonTitle": {
+    "message": "MailSweep — hesapları şimdi temizle"
+  },
+  "commandPurgeNow": {
+    "message": "Hesapları şimdi temizle (MultiSweep)"
+  },
+  "menuMulti": {
+    "message": "Hesapları şimdi temizle"
+  },
+  "menuTimerInterval": {
+    "message": "Aralık zamanlayıcısı"
+  },
+  "menuTimerDaily": {
+    "message": "Günlük zamanlayıcı"
+  },
+  "menuSettings": {
+    "message": "Ayarlar"
+  },
+  "menuFolderPane": {
+    "message": "Bu hesabı temizle"
+  },
+  "confirmSingleTitle": {
+    "message": "Bu hesap temizlensin mi?"
+  },
+  "confirmSingleBody": {
+    "message": "$ACCOUNT$: Çöp Kutusu'nu boşalt $TRASH$ · Önemsiz'i boşalt $JUNK$ · klasörleri sıkıştır $COMPACT$",
+    "placeholders": {
+      "ACCOUNT": {
+        "content": "$1"
+      },
+      "TRASH": {
+        "content": "$2"
+      },
+      "JUNK": {
+        "content": "$3"
+      },
+      "COMPACT": {
+        "content": "$4"
+      }
+    }
+  },
+  "confirmMultiTitle": {
+    "message": "Hesaplar şimdi temizlensin mi?"
+  },
+  "confirmMultiBody": {
+    "message": "Şunların Çöp Kutusu boşaltılacak:$TRASH$\n\nŞunların Önemsiz klasörü boşaltılacak:$JUNK$\n\nSıkıştırılacak:$COMPACT$",
+    "placeholders": {
+      "TRASH": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "COMPACT": {
+        "content": "$3"
+      }
+    }
+  },
+  "yes": {
+    "message": "Evet"
+  },
+  "no": {
+    "message": "Hayır"
+  },
+  "compactWhole": {
+    "message": "(tüm hesap)"
+  },
+  "notifySummaryTitle": {
+    "message": "MailSweep tamamlandı"
+  },
+  "notifySummaryBody": {
+    "message": "$ACCOUNTS$ hesap · $JUNK$ önemsiz ve $TRASH$ çöp iletisi silindi · $SIZE$ geri kazanıldı · süre: $DURATION$",
+    "placeholders": {
+      "ACCOUNTS": {
+        "content": "$1"
+      },
+      "JUNK": {
+        "content": "$2"
+      },
+      "TRASH": {
+        "content": "$3"
+      },
+      "SIZE": {
+        "content": "$4"
+      },
+      "DURATION": {
+        "content": "$5"
+      }
+    }
+  },
+  "notifyErrorTitle": {
+    "message": "MailSweep — bir sorun oluştu"
+  },
+  "notifyErrorBody": {
+    "message": "$ERRORS$",
+    "placeholders": {
+      "ERRORS": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "MailSweep Ayarları"
+  },
+  "tabSingle": {
+    "message": "Hızlı Temizlik"
+  },
+  "tabMulti": {
+    "message": "MultiSweep"
+  },
+  "tabTimer": {
+    "message": "Zamanlayıcı"
+  },
+  "tabSettings": {
+    "message": "Genel"
+  },
+  "tabStats": {
+    "message": "İstatistikler"
+  },
+  "introSingle": {
+    "message": "Hızlı Temizlik, klasör bölmesinde sağ tıkladığınız hesapta çalışır."
+  },
+  "optTrash": {
+    "message": "Çöp Kutusu'nu boşalt"
+  },
+  "optJunk": {
+    "message": "Önemsiz'i boşalt"
+  },
+  "optCompact": {
+    "message": "Klasörleri sıkıştır"
+  },
+  "legendEmptied": {
+    "message": "Boşaltılacak hesaplar"
+  },
+  "colAccount": {
+    "message": "Hesap"
+  },
+  "colTrash": {
+    "message": "Çöp Kutusu"
+  },
+  "colJunk": {
+    "message": "Önemsiz"
+  },
+  "btnTrashSelectAll": {
+    "message": "Çöp: tümü"
+  },
+  "btnTrashClear": {
+    "message": "Çöp: hiçbiri"
+  },
+  "btnJunkSelectAll": {
+    "message": "Önemsiz: tümü"
+  },
+  "btnJunkClear": {
+    "message": "Önemsiz: hiçbiri"
+  },
+  "legendCompact": {
+    "message": "Sıkıştırılacak klasörler"
+  },
+  "labelCompactPicker": {
+    "message": "Bir klasör seçin — bir hesap kökü seçmek tüm hesabı sıkıştırır:"
+  },
+  "folderPickerPlaceholder": {
+    "message": "Bir klasör seçin…"
+  },
+  "btnCompactAdd": {
+    "message": "Ekle"
+  },
+  "btnCompactRemove": {
+    "message": "Kaldır"
+  },
+  "btnCompactAddAll": {
+    "message": "Tüm hesapları ekle"
+  },
+  "btnCompactRemoveAll": {
+    "message": "Tümünü kaldır"
+  },
+  "btnRunNow": {
+    "message": "Şimdi temizle"
+  },
+  "btnRunNowRunning": {
+    "message": "Temizleniyor…"
+  },
+  "timerIntervalEnable": {
+    "message": "Aralıkla çalıştır"
+  },
+  "timerStartupLabel": {
+    "message": "İlk çalıştırma, Thunderbird başladıktan sonra (dakika):"
+  },
+  "timerLoopLabel": {
+    "message": "Ardından şu sıklıkla yineler (dakika):"
+  },
+  "timerIntervalHint": {
+    "message": "0 = kapalı. Her iki alan birleştirilebilir: ilk çalıştırma başlangıç gecikmesini bekler, ardından aralıkla yineler."
+  },
+  "timerAbsoluteEnable": {
+    "message": "Günde bir kez şu saatte çalıştır"
+  },
+  "timerAbsoluteHint": {
+    "message": "O saatte Thunderbird kapalıysa, temizlik başlangıçtan sonra ilk fırsatta çalışır."
+  },
+  "settingsSingleCaption": {
+    "message": "Hızlı Temizlik"
+  },
+  "settingsSingleConfirm": {
+    "message": "Temizlemeden önce onay iste"
+  },
+  "settingsMultiCaption": {
+    "message": "MultiSweep"
+  },
+  "settingsMultiConfirm": {
+    "message": "Temizlemeden önce onay iste"
+  },
+  "settingsGeneralCaption": {
+    "message": "Bildirimler"
+  },
+  "optNotifySummary": {
+    "message": "Her temizlikten sonra özet bildirimi göster"
+  },
+  "optNotifyErrors": {
+    "message": "Temizlik hatalarla karşılaştığında bildirim göster"
+  },
+  "settingsDataCaption": {
+    "message": "Ayar yedeği"
+  },
+  "btnExport": {
+    "message": "Ayarları dışa aktar (JSON)"
+  },
+  "btnImport": {
+    "message": "Ayarları içe aktar (JSON)"
+  },
+  "importOk": {
+    "message": "Ayarlar içe aktarıldı."
+  },
+  "importErr": {
+    "message": "İçe aktarma başarısız: geçerli bir MailSweep ayar dosyası değil."
+  },
+  "statsNoRuns": {
+    "message": "Henüz bir temizlik çalışmadı."
+  },
+  "statsLast": {
+    "message": "Son temizlik"
+  },
+  "statFinished": {
+    "message": "Bitiş"
+  },
+  "statDuration": {
+    "message": "Süre"
+  },
+  "statAccounts": {
+    "message": "Hesaplar"
+  },
+  "statJunk": {
+    "message": "Silinen önemsiz iletiler"
+  },
+  "statTrash": {
+    "message": "Silinen çöp iletileri"
+  },
+  "statBytes": {
+    "message": "Geri kazanılan disk alanı"
+  },
+  "statErrors": {
+    "message": "Hatalar"
+  },
+  "statsTotals": {
+    "message": "Tüm zamanların toplamı"
+  },
+  "statRuns": {
+    "message": "Tamamlanan temizlikler"
+  },
+  "statMessages": {
+    "message": "Silinen iletiler"
+  },
+  "statsTableCaption": {
+    "message": "Son temizliğin hesap bazındaki ayrıntısı"
+  },
+  "colAccountName": {
+    "message": "Hesap"
+  },
+  "colCompacted": {
+    "message": "Sıkıştırılan klasörler"
+  },
+  "btnResetStats": {
+    "message": "İstatistikleri sıfırla"
+  },
+  "statsResetOk": {
+    "message": "İstatistikler sıfırlandı."
+  },
+  "diagAutoNote": {
+    "message": "Tanılama, bu sekme ilk açıldığında otomatik olarak çalışır."
+  },
+  "diagCopied": {
+    "message": "Rapor panaya kopyalandı — Ctrl+V ile yapıştırın."
+  },
+  "diagCopy": {
+    "message": "Raporu kopyala"
+  },
+  "diagDownload": {
+    "message": "Raporu indir (.txt)"
+  },
+  "diagFailed": {
+    "message": "Tanılama başarısız"
+  },
+  "diagHint": {
+    "message": "Hiçbir iletiye dokunmadan MailSweep'in iç işlevlerini sınar ve son hataları içeren bir rapor oluşturur. Bir temizlik başarısız olursa tanılamayı çalıştırın ve raporu destek görüşmesine yapıştırın."
+  },
+  "diagOpenOptions": {
+    "message": "Panaya erişilemedi. MailSweep ayarları açıldı — Tanılama sekmesini kullanın."
+  },
+  "diagPrivacy": {
+    "message": "Raporda e-posta adreslerini gizle"
+  },
+  "diagRun": {
+    "message": "Tanılamayı çalıştır"
+  },
+  "diagRunning": {
+    "message": "Tanılama çalışıyor…"
+  },
+  "menuDiag": {
+    "message": "Tanılama raporunu kopyala"
+  },
+  "tabDiagnostics": {
+    "message": "Tanılama"
+  },
+  "commandCopyDiag": {
+    "message": "MailSweep tanılama raporunu panoya kopyalar",
+    "description": "Tanılama kopyalama klavye kısayolunun açıklaması."
+  },
+  "importPartial": {
+    "message": "İçe aktarıldı, ancak $1 ayar atlandı — ayrıntılar konsolda."
+  }
+}
