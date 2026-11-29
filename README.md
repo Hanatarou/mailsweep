@@ -213,9 +213,10 @@ Change them in **Add-ons and Themes → gear icon → Manage Extension
 Shortcuts** — if a default key collides with one of your other extensions,
 Thunderbird simply leaves it unassigned there.
 
-## Author, license
+## Author
 
-Built by [Bruno Eduardo](https://github.com/Hanatarou). Like
-[MinimizeToTray Restore](https://github.com/Hanatarou/minimizetotray-restore),
-this project is released under the [MIT license](LICENSE) — free to use,
-study, fork and improve, with no warranty of any kind.
+- **Author**: Bruno Eduardo, https://github.com/Hanatarou
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
