@@ -28,18 +28,9 @@ const readJSON = rel => JSON.parse(readFileSync(path.join(ROOT, rel), "utf-8"));
 /* 1. version stamp consistency ------------------------------------------ */
 
 const manifest = readJSON("manifest.json");
-assert.equal(manifest.version, "1.0.0", "manifest version is the release stamp");
-
 const changelog = readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf-8");
-assert.match(
-  changelog,
-  /^## 1\.0\.0 — initial release/m,
-  "CHANGELOG opens with the 1.0.0 initial-release section"
-);
-assert.ok(
-  !/^## 1\.[1-9]/m.test(changelog),
-  "no version sections above 1.0.0"
-);
+const latest = changelog.match(/^## v?(\d+\.\d+\.\d+)/m)?.[1];
+assert.equal(manifest.version, latest, "manifest version matches the latest CHANGELOG section");
 const readme = readFileSync(path.join(ROOT, "README.md"), "utf-8");
 for (const shortcut of ["Ctrl+Shift+X", "Ctrl+Alt+M"]) {
   assert.ok(readme.includes(shortcut), `README documents the ${shortcut} shortcut`);
