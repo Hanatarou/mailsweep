@@ -334,5 +334,39 @@
   },
   "importPartial": {
     "message": "Imeagizwa, lakini $1 mipangilio ilirukwa — maelezo kwenye konsoli."
+  },
+  "notifyBusy": {
+    "message": "Usafishaji tayari unaendelea. Jaribu tena ukikamilika."
+  },
+  "permanentHint": {
+    "message": "Kufuta ni kwa kudumu. Kumwaga Taka pia huondoa folda ndogo zilizo ndani yake."
+  },
+  "saveError": {
+    "message": "Mabadiliko hayakuhifadhiwa. Pakia ukurasa upya uone kilichohifadhiwa."
+  },
+  "loadError": {
+    "message": "Akaunti hazikupakiwa. Pakia ukurasa upya ujaribu tena."
+  },
+  "notifyQueued": {
+    "message": "Zinasubiri hadi urudi mtandaoni: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "Folda zilizolindwa zimebaki: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "Imeshindwa kupakia mipangilio. Pakia upya ukurasa huu ili ujaribu tena."
+  },
+  "notifyNothing": {
+    "message": "Bado hakuna kilichosanidiwa kusafishwa. Chagua akaunti au folda katika mipangilio."
   }
 }

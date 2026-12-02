@@ -6,8 +6,7 @@
  *   - emptyJunk(folder)  → permanently delete every message in every Junk
  *     folder of an account (batched, so a 100k-message Junk folder never
  *     materialises one giant header array in memory).
- *   - emptyTrash(folder) → empty the account Trash (all real Trashes behind
- *     a unified/smart root).
+ *   - emptyTrash(folder) → empty the account Trash.
  *   - compact(folder)    → compact one folder or a whole account, retrying
  *     automatically while Thunderbird reports NS_MSG_ERROR_BLOCKED_COMPACTION
  *     (pending IMAP offline operations). See compactWithRetry() below.
@@ -43,19 +42,16 @@
  *        sandbox globals they are;
  *      - MailServices is resolved lazily on first use (real import, with an
  *        XPCOM-contract fallback shim — see getMailServices());
- *      - what FolderUtils/VirtualFolderHelper used to provide is implemented
- *        locally (isSmartVirtualFolder, getVirtualSearchFolders) from stable
- *        XPCOM surface (folder flags, server type, searchStr);
+ *      - unified ("smart") folders need no handling: their hidden account is
+ *        not exposed by the accounts API, so no sweep target can name one;
  *      - every chrome-module import an operation would need is probed inside
  *        try/catch and reported by diagnose() instead of trusted.
  *
- * 3. Version-tolerant native calls: nsIMsgFolder signatures moved between
- *    releases (msgWindow removal, boolean `interactive`, compactAll gaining
- *    `expunge`). Call sites use small adapters that try the current
- *    signature first and fall back to the historical one — see
- *    callDeleteMessages()/callCompact()/callCompactAll(). A wrong-arity or
- *    wrong-type attempt throws synchronously BEFORE any native work runs,
- *    so falling back is always safe here.
+ * 3. nsIMsgFolder signatures differ between releases (a msgWindow argument
+ *    became a boolean, compactAll gained `expunge`). The calls pass null and
+ *    false, which convert to both shapes, so every native operation is
+ *    started exactly ONCE — never retried with another argument list, which
+ *    could repeat a permanent deletion that had already begun.
  *
  * 4. nsMsgFolder::prettyName is deprecated (TB 141+); localizedName is the
  *    replacement. folderLabel()/serverLabel() keep the same binary running
@@ -70,6 +66,8 @@
 "use strict";
 
 var MailSweep = (() => {
+  var LOG_PREFIX = "MAILSWEEP:";
+
   /**
    * Lazily-resolved MailServices facade. undefined = not resolved yet,
    * null = unresolvable, object = real MailServices or an XPCOM shim.
@@ -80,8 +78,8 @@ var MailSweep = (() => {
    * Resolve MailServices once: prefer the real ESModule import (proven to
    * work from the sandbox on TB 128 through TB 159), fall back to direct
    * XPCOM service contracts for builds where that import stops working.
-   * The shim exposes exactly the three members this file uses:
-   * accounts / folderLookup / mailSession.
+   * The shim exposes the two members this file uses: accounts and
+   * mailSession (contract ids as in MailServices.sys.mjs).
    */
   function getMailServices() {
     if (_mailServices !== undefined) {
@@ -97,7 +95,7 @@ var MailSweep = (() => {
       }
     } catch (ex) {
       console.warn(
-        "MAILSWEEP:",
+        LOG_PREFIX,
         "MailServices.sys.mjs import failed, falling back to XPCOM contracts:",
         formatError(ex)
       );
@@ -115,20 +113,15 @@ var MailSweep = (() => {
           "@mozilla.org/messenger/account-manager;1",
           Ci.nsIMsgAccountManager
         ),
-        folderLookup: part(
-          "@mozilla.org/msgfolderlookup;1",
-          Ci.nsIMsgFolderLookup
-        ),
         mailSession: part(
-          "@mozilla.org/messenger/session;1",
+          "@mozilla.org/messenger/services/session;1",
           Ci.nsIMsgMailSession
         ),
       };
-      _mailServices =
-        shim.accounts || shim.folderLookup || shim.mailSession ? shim : null;
+      _mailServices = shim.accounts || shim.mailSession ? shim : null;
     } catch (ex) {
       _mailServices = null;
-      console.warn("MAILSWEEP:", "XPCOM MailServices shim failed:", formatError(ex));
+      console.warn(LOG_PREFIX, "XPCOM MailServices shim failed:", formatError(ex));
     }
     return _mailServices;
   }
@@ -160,6 +153,8 @@ var MailSweep = (() => {
   /** Same safety net for deletions (one batch, or one emptyTrash): these are
    * quick, so a silent listener is given up on much sooner. */
   const DELETE_WATCHDOG_MS = 2 * 60_000;
+  /** Extra delete wait per message, so a large or slow job is not an "error". */
+  const DELETE_MS_PER_MESSAGE = 150;
 
   /** Pause before retrying a blocked compaction when no folder is flagged. */
   const BLOCKED_RETRY_DELAY_MS = 5_000;
@@ -167,7 +162,11 @@ var MailSweep = (() => {
   /** Junk messages are deleted in batches of this size (memory bound). */
   const JUNK_DELETE_BATCH_SIZE = 1000;
 
-  /** Server types whose emptyTrash() never calls the urlListener. */
+  /**
+   * Server types whose emptyTrash() never calls the urlListener. The local
+   * folder implementation does all of its work before returning, so there is
+   * nothing to wait for either.
+   */
   const NO_URL_LISTENER_TYPES = new Set(["none", "rss", "pop3", "owl"]);
 
   /**
@@ -192,72 +191,66 @@ var MailSweep = (() => {
   }
 
   /**
-   * Unified ("smart") folder detection, implemented locally —
-   * FolderUtils.sys.mjs must not be trusted to exist (see design note 2).
-   * Unified folders are virtual folders living on the unified account, whose
-   * server type is "im". A missing `server` or any surprise degrades to
-   * "not smart" — the sweep then treats the folder as a regular one, which
-   * fails loudly through the normal error path instead of silently skipping.
-   *
-   * @param {nsIMsgFolder} folder
-   * @returns {boolean}
+   * Folders that must never be emptied as Junk. Thunderbird flags whatever
+   * folder is chosen as the junk destination, so a special folder can end up
+   * carrying the Junk flag; deleting its messages permanently would be a
+   * disaster.
    */
-  function isSmartVirtualFolder(folder) {
-    try {
-      return (
-        !!(folder.flags & Ci.nsMsgFolderFlags.Virtual) &&
-        folder.server?.type === "im"
-      );
-    } catch {
-      return false;
+  function isProtectedFromJunkPurge(folder) {
+    const flags = Ci.nsMsgFolderFlags;
+    return !!(
+      folder.flags &
+      (flags.Inbox |
+        flags.Trash |
+        flags.SentMail |
+        flags.Drafts |
+        flags.Templates |
+        flags.Archive |
+        flags.Queue)
+    );
+  }
+
+  /** Messages in `folder` and below, saved searches excluded. */
+  function countMessages(folder) {
+    let total = 0;
+    for (const item of withSubfolders(folder)) {
+      if (item.flags & Ci.nsMsgFolderFlags.Virtual) {
+        continue;
+      }
+      try {
+        // -1 means unknown.
+        total += Math.max(0, item.getTotalMessages(false));
+      } catch {
+        // No database yet: the count is only informative.
+      }
     }
+    return total;
   }
 
   /**
-   * Resolve the real folders behind a unified virtual folder, locally —
-   * VirtualFolderHelper.sys.mjs was removed in TB 159 (see design note 2).
-   * A virtual folder stores its scope in the DB info "searchStr" property as
-   * pipe-serialised search terms; every term's second field is the folder
-   * URI of the searched folder ("AND|mailbox://host/Inbox|and subject,...").
-   * URIs are resolved through MailServices.folderLookup (contract-backed, so
-   * the XPCOM shim provides it too). Failures degrade to an empty list —
-   * the caller reports which folders it could reach in its SweepResult.
-   *
-   * @param {nsIMsgFolder} virtualFolder
-   * @returns {nsIMsgFolder[]}
+   * Native operations still running, keyed by folder URI. The watchdog only
+   * stops WAITING; Thunderbird may still be working on the folder after the
+   * run lock was released, and a second operation must not pile onto it.
+   * Entries older than the longest watchdog are treated as abandoned.
    */
-  function getVirtualSearchFolders(virtualFolder) {
-    const folders = [];
-    try {
-      const searchStr =
-        virtualFolder.dBFolderInfo?.getCharProperty("searchStr") ?? "";
-      const folderLookup = getMailServices()?.folderLookup;
-      if (!folderLookup?.getFolderForURL) {
-        console.warn(
-          "MAILSWEEP:",
-          `Cannot unwrap virtual folder "${folderLabel(virtualFolder)}": folderLookup unavailable.`
-        );
-        return folders;
-      }
-      for (const term of searchStr.split("||")) {
-        const parts = term.split("|");
-        const uri = parts.length > 1 ? parts[1] : "";
-        if (!uri.includes("://")) {
-          continue;
-        }
-        const real = folderLookup.getFolderForURL(uri);
-        if (real && !folders.includes(real)) {
-          folders.push(real);
-        }
-      }
-    } catch (ex) {
-      console.warn(
-        "MAILSWEEP:",
-        `Unwrapping virtual folder "${folderLabel(virtualFolder)}" failed:`,
-        formatError(ex)
+  const inFlight = new Map();
+
+  function assertIdle(folder) {
+    const started = inFlight.get(folder.URI);
+    if (started !== undefined && Date.now() - started < LISTENER_WATCHDOG_MS) {
+      throw new Error(
+        `An earlier operation on "${folderLabel(folder)}" is still running`
       );
     }
-    return folders;
+  }
+
+  /** Remember `promise` as the running operation of `folder` until it settles. */
+  function track(folder, promise) {
+    const uri = folder.URI;
+    inFlight.set(uri, Date.now());
+    const done = () => inFlight.delete(uri);
+    promise.then(done, done);
+    return promise;
   }
 
   /** Armed timers: an unreferenced nsITimer can be collected before firing. */
@@ -305,6 +298,8 @@ var MailSweep = (() => {
    * "undefined" rejection.
    */
   class UrlListener {
+    QueryInterface = ChromeUtils.generateQI(["nsIUrlListener"]);
+
     constructor() {
       this.PromiseWithResolvers = Promise.withResolvers();
       this.settled = false;
@@ -314,9 +309,7 @@ var MailSweep = (() => {
 
     OnStopRunningUrl(_url, exitCode) {
       if (this.settled) {
-        // compactAll() can notify the listener once per folder; only the first
-        // settlement wins and later callbacks are ignored (they would otherwise
-        // surface as unhandled rejections).
+        // Defensive: a promise settles once.
         return;
       }
       this.settled = true;
@@ -330,6 +323,14 @@ var MailSweep = (() => {
     isDone() {
       return this.PromiseWithResolvers.promise;
     }
+  }
+
+  /** How long to wait for the deletion of `count` messages. */
+  function deleteTimeoutMs(count) {
+    return Math.min(
+      DELETE_WATCHDOG_MS + Math.max(0, count) * DELETE_MS_PER_MESSAGE,
+      LISTENER_WATCHDOG_MS
+    );
   }
 
   /**
@@ -401,9 +402,14 @@ var MailSweep = (() => {
         return;
       }
 
+      const mailSession = getMailServices()?.mailSession;
+      if (!mailSession) {
+        reject(new Error("MailServices.mailSession unavailable"));
+        return;
+      }
+
       let done = false;
       const timer = Cc["@mozilla.org/timer;1"].createInstance(Ci.nsITimer);
-      const mailSession = getMailServices()?.mailSession;
       const finish = (ok, err) => {
         if (done) {
           return;
@@ -411,7 +417,7 @@ var MailSweep = (() => {
         done = true;
         timer.cancel();
         try {
-          mailSession?.RemoveFolderListener(listener);
+          mailSession.RemoveFolderListener(listener);
         } catch {
           // Session already gone — nothing to detach.
         }
@@ -422,13 +428,16 @@ var MailSweep = (() => {
         }
       };
 
+      const isClear = () => !(folder.flags & Ci.nsMsgFolderFlags.OfflineEvents);
+
       const listener = {
         QueryInterface: ChromeUtils.generateQI(["nsIFolderListener"]),
         onFolderIntPropertyChanged(item, property, oldValue, newValue) {
           if (
             property === "FolderFlag" &&
             item instanceof Ci.nsIMsgFolder &&
-            item === folder &&
+            // By URI: the notification may hand over another wrapper.
+            item.URI === folder.URI &&
             oldValue & Ci.nsMsgFolderFlags.OfflineEvents &&
             !(newValue & Ci.nsMsgFolderFlags.OfflineEvents)
           ) {
@@ -437,17 +446,12 @@ var MailSweep = (() => {
         },
       };
 
-      if (!mailSession) {
-        finish(false, new Error("MailServices.mailSession unavailable"));
-        return;
-      }
-
       timer.initWithCallback(
         {
           QueryInterface: ChromeUtils.generateQI(["nsITimerCallback"]),
           notify() {
             finish(
-              false,
+              isClear(),
               new Error(
                 `Timed out after ${COMPACT_BLOCKED_TIMEOUT_MS / 1000}s waiting for pending IMAP operations on "${folderLabel(folder)}" to sync`
               )
@@ -462,6 +466,9 @@ var MailSweep = (() => {
         listener,
         Ci.nsIFolderListener.intPropertyChanged
       );
+      if (isClear()) {
+        finish(true);
+      }
     });
   }
 
@@ -488,80 +495,32 @@ var MailSweep = (() => {
   }
 
   /**
-   * Version-tolerant deleteMessages call. TB 147+:
-   *   deleteMessages(messages, interactive, deleteStorage, isMove, listener,
-   *   allowUndo);  older builds: deleteMessages(msgWindow, nsIArray,
-   *   deleteStorage, isMove, listener, allowUndo). A signature mismatch throws
-   *   synchronously during argument conversion, before anything is deleted,
-   *   so trying both in order is safe. Errors from the LAST attempt carry the
-   *   real XPCOM failure when both styles fail.
+   * Permanently delete `headers` (deleteStorage=true, no undo). The second
+   * argument is msgWindow on current ESRs and `interactive` on newer builds;
+   * null converts to both.
    *
    * @param {nsIMsgFolder} folder
    * @param {nsIMsgDBHdr[]} headers
    * @param {nsIMsgCopyServiceListener} listener
    */
   function callDeleteMessages(folder, headers, listener) {
-    const attempts = [
-      // Modern: no msgWindow, plain JS array, interactive=false.
-      () => folder.deleteMessages(headers, false, true, false, listener, false),
-      // Transitional: same order, null where a boolean/interface is unsure.
-      () => folder.deleteMessages(headers, null, true, false, listener, false),
-      // Legacy: msgWindow first, nsIMutableArray instead of a JS array.
-      () => {
-        const array = Cc["@mozilla.org/array;1"].createInstance(
-          Ci.nsIMutableArray
-        );
-        for (const header of headers) {
-          array.appendElement(header, false);
-        }
-        const win = Services.wm.getMostRecentWindow("mail:3pane");
-        folder.deleteMessages(win?.msgWindow ?? null, array, true, false, listener, false);
-      },
-    ];
-
-    let lastError = null;
-    for (const attempt of attempts) {
-      try {
-        attempt();
-        return;
-      } catch (ex) {
-        lastError = ex;
-      }
-    }
-    throw lastError;
+    folder.deleteMessages(headers, null, true, false, listener, false);
   }
 
   /**
-   * Version-tolerant compactAll call. TB 147+: compactAll(listener,
-   * interactive, expunge) — three arguments REQUIRED (calling the two-argument
-   * form on these builds throws "not enough arguments"). Older builds used
-   * compactAll(listener, msgWindow, compactOfflineAlso) — same arity, null in
-   * the second slot is accepted by both, and a couple of ancient builds only
-   * took two arguments at all.
+   * compactAll(listener, msgWindow) on current ESRs, compactAll(listener,
+   * interactive, expunge) on newer builds, where the extra argument is
+   * required. expunge=false: reclaim local space and leave the server alone.
    *
    * @param {nsIMsgFolder} folder
    * @param {nsIUrlListener} listener
    */
   function callCompactAll(folder, listener) {
-    const attempts = [
-      () => folder.compactAll(listener, null, false),
-      () => folder.compactAll(listener, null),
-    ];
-    let lastError = null;
-    for (const attempt of attempts) {
-      try {
-        attempt();
-        return;
-      } catch (ex) {
-        lastError = ex;
-      }
-    }
-    throw lastError;
+    folder.compactAll(listener, null, false);
   }
 
   /**
-   * Version-tolerant compact call: TB 147+ compact(listener, interactive),
-   * older compact(listener, msgWindow). `null` satisfies both.
+   * compact(listener, msgWindow | interactive).
    *
    * @param {nsIMsgFolder} folder
    * @param {nsIUrlListener} listener
@@ -585,6 +544,7 @@ var MailSweep = (() => {
     let lastError = null;
 
     for (let attempt = 1; attempt <= COMPACT_RETRY_LIMIT; attempt++) {
+      assertIdle(folder);
       const listener = new UrlListener();
       // Both calls can throw synchronously (folder already compacting).
       if (all) {
@@ -593,7 +553,9 @@ var MailSweep = (() => {
         callCompact(folder, listener);
       }
 
-      const { ok, exitCode, error } = await withWatchdog(listener.isDone());
+      const { ok, exitCode, error } = await withWatchdog(
+        track(folder, listener.isDone())
+      );
       if (ok) {
         return;
       }
@@ -604,14 +566,14 @@ var MailSweep = (() => {
         attempt < COMPACT_RETRY_LIMIT
       ) {
         console.warn(
-          "MAILSWEEP:",
+          LOG_PREFIX,
           `Folder "${folderLabel(folder)}" has pending IMAP operations;`,
           `waiting for sync before retrying (attempt ${attempt}/${COMPACT_RETRY_LIMIT - 1})…`
         );
         try {
           await waitBeforeRetry(folder, all);
         } catch (waitError) {
-          console.error("MAILSWEEP:", waitError.message);
+          console.error(LOG_PREFIX, waitError.message);
           break;
         }
       } else {
@@ -651,9 +613,11 @@ var MailSweep = (() => {
    * deleteStorage) — abort with an error instead of spinning forever.
    *
    * @param {nsIMsgFolder} folder
+   * @param {(count: number) => void} onBatch - called after each batch, so a
+   *   later failure does not lose what was already deleted
    * @returns {Promise<number>} number of messages deleted
    */
-  async function deleteAllMessages(folder) {
+  async function deleteAllMessages(folder, onBatch) {
     let deleted = 0;
     let previousFirstKey = null;
     // Hard cap: 1000 batches × 1000 messages = 1M per folder. Beyond any
@@ -663,11 +627,17 @@ var MailSweep = (() => {
     const MAX_DELETE_BATCHES = 1000;
     let batches = 0;
 
+    assertIdle(folder);
     while (true) {
       const enumerator = folder.messages;
       const batch = [];
       while (enumerator.hasMoreElements() && batch.length < JUNK_DELETE_BATCH_SIZE) {
-        batch.push(enumerator.getNext().QueryInterface(Ci.nsIMsgDBHdr));
+        const header = enumerator.getNext().QueryInterface(Ci.nsIMsgDBHdr);
+        // With the IMAP "just mark it as deleted" model, deleted messages
+        // stay in the folder until compaction; they are already done.
+        if (!(header.flags & Ci.nsMsgMessageFlags.IMAPDeleted)) {
+          batch.push(header);
+        }
       }
       if (!batch.length) {
         break;
@@ -692,6 +662,7 @@ var MailSweep = (() => {
       const done = new Promise((resolve, reject) => {
         callDeleteMessages(folder, batch, {
           /** @implements {nsIMsgCopyServiceListener} */
+          QueryInterface: ChromeUtils.generateQI(["nsIMsgCopyServiceListener"]),
           onStartCopy() {},
           onProgress() {},
           setMessageKey() {},
@@ -707,12 +678,16 @@ var MailSweep = (() => {
           },
         });
       });
-      const { ok, error } = await withWatchdog(done, DELETE_WATCHDOG_MS);
+      const { ok, error } = await withWatchdog(
+        track(folder, done),
+        deleteTimeoutMs(batch.length)
+      );
       if (!ok) {
         throw new Error(error);
       }
 
       deleted += batch.length;
+      onBatch(batch.length);
     }
 
     return deleted;
@@ -762,7 +737,7 @@ var MailSweep = (() => {
    * @returns {Promise<object>} DiagReport
    */
   async function collectDiagReport(context) {
-    const report = { app: {}, globals: {}, modules: [], accountManager: {}, accounts: [], operations: {} };
+    const report = { app: {}, globals: {}, modules: [], accountManager: {}, mailSession: {}, accounts: [], operations: {} };
 
     const appProbe = probe(() => ({
       app: Services.appinfo?.name ?? null,
@@ -839,6 +814,9 @@ var MailSweep = (() => {
       error: report.accountManager.error ?? null,
       accountCount: report.accountManager.value?.accountCount ?? null,
     };
+
+    // Needed by the blocked-compaction wait.
+    report.mailSession = { ok: !!ms?.mailSession };
 
     const accountsProbe = probe(() => {
       const am = ms?.accounts;
@@ -1007,7 +985,7 @@ var MailSweep = (() => {
         return;
       }
       console.info(
-        "MAILSWEEP:",
+        LOG_PREFIX,
         `onShutdown: removing menus (cleanup ${this.removeInjectedMenus ? "ready" : "MISSING"}).`
       );
       this.removeInjectedMenus?.();
@@ -1027,30 +1005,14 @@ var MailSweep = (() => {
        * entries; there is deliberately no popupshowing hook, which could bring
        * them back after the add-on is disabled. */
 
-      /** Every OPEN mail:3pane window. nsISimpleEnumerator is for..of
-       * iterable on current Gecko; the hasMoreElements fallback covers
-       * anything that is not. */
+      /** Every OPEN mail:3pane window. */
       function collect3PaneWindows() {
         try {
           if (typeof Services.wm.getEnumerator !== "function") {
             const win = Services.wm.getMostRecentWindow?.("mail:3pane");
             return win ? [win] : [];
           }
-          const out = [];
-          const enumerator = Services.wm.getEnumerator("mail:3pane");
-          try {
-            for (const win of enumerator) {
-              out.push(win);
-            }
-          } catch {
-            while (enumerator.hasMoreElements()) {
-              const win = enumerator.getNext();
-              if (win) {
-                out.push(win);
-              }
-            }
-          }
-          return out;
+          return [...Services.wm.getEnumerator("mail:3pane")];
         } catch {
           return [];
         }
@@ -1074,7 +1036,7 @@ var MailSweep = (() => {
             fireMenuCommand(command);
           } else {
             console.warn(
-              "MAILSWEEP:",
+              LOG_PREFIX,
               `Menu command "${command}" dropped — no onMenuCommand listener (background reloaded?)`
             );
           }
@@ -1218,11 +1180,11 @@ var MailSweep = (() => {
         try {
           appMenu = injectIntoAppMenu(doc, spec);
         } catch (ex) {
-          console.warn("MAILSWEEP:", "App-menu injection failed:", formatError(ex));
+          console.warn(LOG_PREFIX, "App-menu injection failed:", formatError(ex));
         }
 
         console.info(
-          "MAILSWEEP:",
+          LOG_PREFIX,
           `Native Tools submenu injected into ${toolsMenu.id}/${toolsPopup.id || "menupopup"} (${inserted} entries${attached ? "" : " — ATTACH FAILED"}).`
         );
         return {
@@ -1307,7 +1269,7 @@ var MailSweep = (() => {
                       node.remove();
                     }
                   } catch (ex) {
-                    console.warn("MAILSWEEP:", "Menu cleanup failed:", formatError(ex));
+                    console.warn(LOG_PREFIX, "Menu cleanup failed:", formatError(ex));
                   }
                 }
               };
@@ -1355,7 +1317,7 @@ var MailSweep = (() => {
                   fire.async(command);
                 } catch (ex) {
                   console.error(
-                    "MAILSWEEP:",
+                    LOG_PREFIX,
                     `onMenuCommand("${command}") dispatch failed:`,
                     ex
                   );
@@ -1369,13 +1331,13 @@ var MailSweep = (() => {
 
           /**
            * Empty every Junk folder of the account `selectedFolder` belongs to.
-           * A unified (smart) junk folder is unwrapped into the real junk
-           * folders behind it. Junk subfolders are removed first — they are
-           * by-products of server-side junk moves and hold nothing the user
-           * filed deliberately.
+           * Subfolders of Junk are removed first, with their contents, as
+           * Thunderbird's own "Empty Junk" does. Saved searches and special
+           * folders are never emptied.
            */
           async emptyJunk(selectedFolder) {
             let deletedTotal = 0;
+            let skipped = 0;
             let firstError = null;
 
             try {
@@ -1384,38 +1346,44 @@ var MailSweep = (() => {
                 selectedFolder.path
               ).rootFolder;
 
-              const emptyOne = async (nativeFolder, seenUris) => {
-                // Cycle guard: a virtual folder whose scope references
-                // itself (or a cycle of virtual folders) would otherwise
-                // recurse forever. Real folder objects are stable across
-                // calls, so their URI works as the seen-key.
-                seenUris ??= new Set();
-                const uriKey = nativeFolder?.URI ?? null;
-                if (uriKey != null) {
-                  if (seenUris.has(uriKey)) {
-                    console.warn(
-                      "MAILSWEEP:",
-                      `Skipping "${folderLabel(nativeFolder)}" — virtual-folder scope cycle.`
-                    );
-                    return;
-                  }
-                  seenUris.add(uriKey);
+              const emptyOne = async nativeFolder => {
+                if (nativeFolder.flags & Ci.nsMsgFolderFlags.Virtual) {
+                  return; // A saved search holds no messages of its own.
                 }
-
-                if (isSmartVirtualFolder(nativeFolder)) {
-                  // Unified "Junk" — walk the real folders behind it.
-                  for (const searchFolder of getVirtualSearchFolders(nativeFolder)) {
-                    await emptyOne(searchFolder, seenUris);
-                  }
+                if (isProtectedFromJunkPurge(nativeFolder)) {
+                  // The protection working as intended, not a failure.
+                  skipped++;
+                  console.warn(
+                    LOG_PREFIX,
+                    `"${folderLabel(nativeFolder)}" is flagged as Junk but is also a special folder — not emptied.`
+                  );
                   return;
                 }
+                assertIdle(nativeFolder);
 
                 for (const sub of [...nativeFolder.subFolders]) {
+                  // The same rule holds anywhere below the subfolder.
+                  if (withSubfolders(sub).some(isProtectedFromJunkPurge)) {
+                    // The protection working as intended, not a failure.
+                    skipped++;
+                    console.warn(
+                      LOG_PREFIX,
+                      `Subfolder "${folderLabel(sub)}" of Junk holds a special folder — kept.`
+                    );
+                    continue;
+                  }
+                  // propagateDelete() removes the local folder only: on
+                  // IMAP the server keeps its copy, so nothing is counted.
+                  const messages =
+                    nativeFolder.server.type === "imap"
+                      ? 0
+                      : countMessages(sub);
                   try {
                     nativeFolder.propagateDelete(sub, true);
+                    deletedTotal += messages;
                   } catch (ex) {
                     console.error(
-                      "MAILSWEEP:",
+                      LOG_PREFIX,
                       `Could not delete junk subfolder "${folderLabel(sub)}":`,
                       ex
                     );
@@ -1423,23 +1391,35 @@ var MailSweep = (() => {
                   }
                 }
 
-                const deleted = await deleteAllMessages(nativeFolder);
+                const deleted = await deleteAllMessages(nativeFolder, count => {
+                  deletedTotal += count;
+                });
                 console.info(
-                  "MAILSWEEP:",
+                  LOG_PREFIX,
                   `Emptied junk folder "${folderLabel(nativeFolder)}" on "${serverLabel(nativeFolder.server)}" (${deleted} messages).`
                 );
-                deletedTotal += deleted;
               };
 
-              const junkFolders = rootFolder.getFoldersWithFlags(
-                Ci.nsMsgFolderFlags.Junk
+              const flagged = enumerateArray(
+                rootFolder.getFoldersWithFlags(Ci.nsMsgFolderFlags.Junk),
+                Ci.nsIMsgFolder
+              );
+              // A Junk folder nested in another one is removed with its
+              // parent, so only the outermost ones are visited.
+              const junkFolders = flagged.filter(
+                folder =>
+                  !flagged.some(
+                    other =>
+                      other.URI !== folder.URI &&
+                      folder.URI.startsWith(`${other.URI}/`)
+                  )
               );
               for (const junkFolder of junkFolders) {
                 try {
                   await emptyOne(junkFolder);
                 } catch (ex) {
                   console.error(
-                    "MAILSWEEP:",
+                    LOG_PREFIX,
                     `Failed emptying junk folder "${folderLabel(junkFolder)}" on "${serverLabel(rootFolder.server)}":`,
                     ex
                   );
@@ -1448,23 +1428,22 @@ var MailSweep = (() => {
               }
             } catch (ex) {
               console.error(
-                "MAILSWEEP:",
+                LOG_PREFIX,
                 `Failed resolving junk folders for ${selectedFolder.accountId}${selectedFolder.path}:`,
                 ex
               );
               firstError ??= formatError(ex);
             }
 
-            return { ok: firstError === null, deleted: deletedTotal, error: firstError };
+            return { ok: firstError === null, deleted: deletedTotal, skipped, error: firstError };
           },
 
           /**
-           * Empty the Trash of the account `selectedFolder` belongs to. For a
-           * unified (smart) root, every real server's Trash is emptied — that
-           * is what "empty the unified trash" has always meant to users.
+           * Empty the Trash of the account `selectedFolder` belongs to.
            */
           async emptyTrash(selectedFolder) {
             let deletedTotal = 0;
+            let queued = 0;
             let firstError = null;
 
             try {
@@ -1483,17 +1462,26 @@ var MailSweep = (() => {
                   count = 0;
                 }
 
-                if (NO_URL_LISTENER_TYPES.has(trashFolder.server.type)) {
-                  // EmptyTrash does not call the urlListener for local-type
-                  // servers — waiting on one would deadlock until the
-                  // watchdog. Fire and trust the core call.
+                const type = trashFolder.server.type;
+                assertIdle(trashFolder);
+                if (NO_URL_LISTENER_TYPES.has(type)) {
                   trashFolder.emptyTrash(null);
+                } else if (type === "imap" && Services.io.offline) {
+                  // Offline, the operation is only queued for the next sync
+                  // and the listener is never called.
+                  trashFolder.emptyTrash(null);
+                  console.info(
+                    LOG_PREFIX,
+                    `Offline: emptying the Trash (${count} messages) was queued for the next sync.`
+                  );
+                  queued += count;
+                  return;
                 } else {
                   const listener = new UrlListener();
                   trashFolder.emptyTrash(listener);
                   const { ok, error } = await withWatchdog(
-                    listener.isDone(),
-                    DELETE_WATCHDOG_MS
+                    track(trashFolder, listener.isDone()),
+                    deleteTimeoutMs(count)
                   );
                   if (!ok) {
                     throw new Error(error);
@@ -1501,51 +1489,28 @@ var MailSweep = (() => {
                 }
 
                 console.info(
-                  "MAILSWEEP:",
+                  LOG_PREFIX,
                   `Emptied trash folder "${folderLabel(trashFolder)}" on "${serverLabel(trashFolder.server)}" (${count} messages).`
                 );
                 deletedTotal += count;
               };
 
-              if (isSmartVirtualFolder(rootFolder)) {
-                const servers = enumerateArray(
-                  getMailServices()?.accounts?.allServers,
-                  Ci.nsIMsgIncomingServer
-                );
-                for (const server of servers) {
-                  for (const trashFolder of server.rootFolder.getFoldersWithFlags(
-                    Ci.nsMsgFolderFlags.Trash
-                  )) {
-                    try {
-                      await emptyOne(trashFolder);
-                    } catch (ex) {
-                      console.error(
-                        "MAILSWEEP:",
-                        `Failed emptying trash on "${serverLabel(server)}":`,
-                        ex
-                      );
-                      firstError ??= formatError(ex);
-                    }
-                  }
-                }
-              } else {
-                const trashFolder = rootFolder.getFolderWithFlags(
-                  Ci.nsMsgFolderFlags.Trash
-                );
-                if (trashFolder) {
-                  await emptyOne(trashFolder);
-                }
+              const trashFolder = rootFolder.getFolderWithFlags(
+                Ci.nsMsgFolderFlags.Trash
+              );
+              if (trashFolder) {
+                await emptyOne(trashFolder);
               }
             } catch (ex) {
               console.error(
-                "MAILSWEEP:",
+                LOG_PREFIX,
                 `Failed emptying trash for ${selectedFolder.accountId}${selectedFolder.path}:`,
                 ex
               );
               firstError ??= formatError(ex);
             }
 
-            return { ok: firstError === null, deleted: deletedTotal, error: firstError };
+            return { ok: firstError === null, deleted: deletedTotal, queued, error: firstError };
           },
 
           /**
@@ -1565,32 +1530,22 @@ var MailSweep = (() => {
               );
 
               if (nativeFolder.isServer) {
-                if (isSmartVirtualFolder(nativeFolder)) {
-                  // A unified root has no message store of its own — its real
-                  // accounts are swept when their own roots are compacted.
-                  console.info(
-                    "MAILSWEEP:",
-                    "Skipping compaction of the unified account root (no store behind it)."
-                  );
-                  return { ok: true, bytes: 0 };
-                }
-
                 bytes = sumExpungedBytes(nativeFolder);
                 // IMAP may carry pending deletions even when this reads 0.
                 if (!bytes && nativeFolder.server.type !== "imap") {
                   console.info(
-                    "MAILSWEEP:",
+                    LOG_PREFIX,
                     `Nothing to reclaim on "${serverLabel(nativeFolder.server)}", skipping compaction.`
                   );
                   return { ok: true, bytes: 0 };
                 }
 
                 console.info(
-                  "MAILSWEEP:",
+                  LOG_PREFIX,
                   `Compacting all folders of "${serverLabel(nativeFolder.server)}" (~${bytes} bytes to reclaim)…`
                 );
                 await compactWithRetry(nativeFolder, true);
-                console.info("MAILSWEEP:", "Compaction of account finished.");
+                console.info(LOG_PREFIX, "Compaction of account finished.");
                 return { ok: true, bytes };
               }
 
@@ -1600,7 +1555,7 @@ var MailSweep = (() => {
               const isImap = nativeFolder.server.type === "imap";
               if (!isImap && !nativeFolder.expungedBytes) {
                 console.info(
-                  "MAILSWEEP:",
+                  LOG_PREFIX,
                   `Nothing to reclaim in "${folderLabel(nativeFolder)}", skipping compaction.`
                 );
                 return { ok: true, bytes: 0 };
@@ -1608,15 +1563,15 @@ var MailSweep = (() => {
 
               bytes = nativeFolder.expungedBytes || 0;
               console.info(
-                "MAILSWEEP:",
+                LOG_PREFIX,
                 `Compacting folder "${folderLabel(nativeFolder)}" on "${serverLabel(nativeFolder.server)}"…`
               );
               await compactWithRetry(nativeFolder, false);
-              console.info("MAILSWEEP:", "Compaction finished.");
+              console.info(LOG_PREFIX, "Compaction finished.");
               return { ok: true, bytes };
             } catch (ex) {
               console.error(
-                "MAILSWEEP:",
+                LOG_PREFIX,
                 `Failed compacting ${selectedFolder.accountId}${selectedFolder.path}:`,
                 ex
               );

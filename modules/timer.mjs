@@ -19,10 +19,9 @@
  *   lastAbsoluteDay  - "YYYY-MM-DD" (local) of the last daily-triggered run (persists across restarts)
  */
 
-import { getAllConfig } from "./config.mjs";
+import { getTimerConfig, parseAbsoluteTime } from "./config.mjs";
 import { isRunning, purgeTimer } from "./runner.mjs";
-
-const LOG_PREFIX = "MAILSWEEP:";
+import { LOG_PREFIX } from "./shared.mjs";
 
 const ALARM_NAME = "mailsweep-tick";
 
@@ -32,6 +31,9 @@ const TIMER_STATE_DEFAULTS = {
   lastAbsoluteDay: "",
   dailyArmedAt: 0,
 };
+
+/** Consumed triggers that storage refused to keep, honoured for this session. */
+const unsaved = {};
 
 let warnedInvalidAbsoluteTime = false;
 let warnedMeaninglessInterval = false;
@@ -56,12 +58,25 @@ export async function startTimer() {
   // A fresh session starts the interval schedule from scratch. This matches
   // the original's semantics: the "startup delay" is relative to THIS
   // Thunderbird session, not to all of history.
-  await browser.storage.local.set({
-    startup: Date.now(),
-    lastTimerRun: 0,
-  });
+  const now = Date.now();
+  const state = { startup: now, lastTimerRun: 0 };
 
-  console.info(LOG_PREFIX, "Scheduler armed (tick every 60 s).");
+  // Timers imported by the migration were switched on before the listener
+  // above existed: arm them here, so installing never sweeps on the spot.
+  const { arm_timers_on_start } = await browser.storage.local.get({
+    arm_timers_on_start: false,
+  });
+  if (arm_timers_on_start) {
+    state.dailyArmedAt = now;
+    const { timer_interval_startup } = await getTimerConfig();
+    if (!timer_interval_startup) {
+      state.lastTimerRun = now;
+    }
+    state.arm_timers_on_start = false;
+  }
+  await browser.storage.local.set(state);
+
+  console.info(LOG_PREFIX, "Scheduler ready (checks every 60 s; runs only if a timer is enabled).");
 }
 
 /**
@@ -78,32 +93,35 @@ async function armEditedTimers(changes) {
   if (changed("timer_absolute_enabled") || changed("timer_absolute")) {
     await browser.storage.local.set({ dailyArmedAt: Date.now() });
   }
-  if (changed("timer_interval_enabled") && changes.timer_interval_enabled.newValue) {
-    const { startup, timer_interval_startup } = await browser.storage.local.get({
+  const switchedOn =
+    changed("timer_interval_enabled") && changes.timer_interval_enabled.newValue;
+  const retimed =
+    changed("timer_interval_startup") || changed("timer_interval_loop");
+  if (switchedOn || retimed) {
+    const { startup, lastTimerRun } = await browser.storage.local.get({
       startup: 0,
-      timer_interval_startup: 0,
+      lastTimerRun: 0,
     });
-    const delayMs = Math.max(0, Number(timer_interval_startup) || 0) * 60_000;
-    if (Date.now() - startup >= delayMs) {
+    // An edit before the first run of the session must not make it overdue;
+    // after that run the loop interval already counts from it.
+    const delayMs = (await getTimerConfig()).timer_interval_startup * 60_000;
+    if ((switchedOn || !lastTimerRun) && Date.now() - startup >= delayMs) {
       await browser.storage.local.set({ lastTimerRun: Date.now() });
     }
   }
 }
 
 /**
- * One alarm tick. Cheap early-outs first: with no timer enabled, or a run in
- * progress, nothing else is read and no folder is resolved.
+ * One alarm tick. Cheap early-outs first: only the timer switches and times
+ * are read here; folders are resolved by purgeTimer() when something is due.
  */
 async function onAlarm(alarm) {
   if (alarm.name !== ALARM_NAME) {
     return;
   }
   try {
-    const enabled = await browser.storage.local.get({
-      timer_interval_enabled: false,
-      timer_absolute_enabled: false,
-    });
-    if (!enabled.timer_interval_enabled && !enabled.timer_absolute_enabled) {
+    const cfg = await getTimerConfig();
+    if (!cfg.timer_interval_enabled && !cfg.timer_absolute_enabled) {
       return;
     }
     if (isRunning()) {
@@ -113,14 +131,13 @@ async function onAlarm(alarm) {
       return;
     }
 
-    const cfg = await getAllConfig();
     const now = new Date();
     if (cfg.timer_absolute_enabled) {
       const ran = await maybeRunDailyTimer(cfg, now);
       if (ran) {
         // Same sweep: the interval counts from here instead of repeating it
         // on the next tick.
-        await browser.storage.local.set({ lastTimerRun: now.getTime() });
+        await markConsumed({ lastTimerRun: now.getTime() });
         return;
       }
     }
@@ -133,9 +150,58 @@ async function onAlarm(alarm) {
 }
 
 /**
+ * Record that a trigger ran. If the write fails, the mark is kept in memory so
+ * the next tick does not repeat the sweep. Never throws.
+ *
+ * @param {object} state
+ */
+async function markConsumed(state) {
+  Object.assign(unsaved, state);
+  try {
+    await browser.storage.local.set(state);
+    for (const key of Object.keys(state)) {
+      delete unsaved[key];
+    }
+  } catch (ex) {
+    console.error(LOG_PREFIX, "Could not save the scheduler state:", ex);
+  }
+}
+
+/** Stored scheduler state, with any newer unsaved mark on top. */
+async function readTimerState() {
+  const state = await browser.storage.local.get(TIMER_STATE_DEFAULTS);
+  for (const [key, value] of Object.entries(unsaved)) {
+    if (value > state[key]) {
+      state[key] = value;
+    }
+  }
+  return state;
+}
+
+/**
+ * Start the scheduled sweep and persist `state` as consumed — unless another
+ * sweep holds the lock, in which case nothing is marked and the next tick
+ * tries again. purgeTimer() takes the lock before its first await, so the
+ * check and the start cannot be separated.
+ *
+ * @param {object} state - storage keys recording that this trigger ran
+ * @returns {Promise<boolean>} true when the sweep was started
+ */
+async function startMarkedRun(state) {
+  if (isRunning()) {
+    return false;
+  }
+  const run = purgeTimer();
+  // Marked while the run is under way: even a failing run counts as done,
+  // otherwise a broken account would be retried every minute.
+  await markConsumed(state);
+  await run;
+  return true;
+}
+
+/**
  * Daily trigger. Runs when the configured minute has passed today AND the
- * stored last-run day is not today. Marks the day BEFORE running so a
- * failing run is not retried every following minute for the rest of the day.
+ * stored last-run day is not today.
  *
  * @param {object} cfg
  * @param {Date} now
@@ -159,24 +225,18 @@ async function maybeRunDailyTimer(cfg, now) {
   targetDate.setHours(target.hours, target.minutes, 0, 0);
 
   const todayKey = localDateKey(now);
-  const { lastAbsoluteDay, dailyArmedAt } = await browser.storage.local.get(
-    TIMER_STATE_DEFAULTS
-  );
+  const { lastAbsoluteDay, dailyArmedAt } = await readTimerState();
 
   if (
     now.getTime() >= targetDate.getTime() &&
     targetDate.getTime() >= dailyArmedAt &&
     lastAbsoluteDay !== todayKey
   ) {
-    // Mark first, run second: even a failing run counts as "done for today",
-    // otherwise a broken account would retry-fail every minute until midnight.
-    await browser.storage.local.set({ lastAbsoluteDay: todayKey });
     console.info(
       LOG_PREFIX,
       `Daily timer due (${cfg.timer_absolute}, last run ${lastAbsoluteDay || "never"}) — sweeping.`
     );
-    await purgeTimer();
-    return true;
+    return startMarkedRun({ lastAbsoluteDay: todayKey });
   }
   return false;
 }
@@ -209,8 +269,7 @@ async function maybeRunIntervalTimer(cfg, now) {
   warnedMeaninglessInterval = false;
 
   const nowMs = now.getTime();
-  const stored = await browser.storage.local.get(TIMER_STATE_DEFAULTS);
-  const { startup, lastTimerRun } = stored;
+  const { startup, lastTimerRun } = await readTimerState();
 
   // Guard against a missing startup stamp (storage cleared mid-session):
   // treat "now" as the session start instead of crashing comparisons.
@@ -232,32 +291,11 @@ async function maybeRunIntervalTimer(cfg, now) {
     return false;
   }
 
-  await browser.storage.local.set({ lastTimerRun: nowMs });
   console.info(
     LOG_PREFIX,
     `Interval timer due (last run ${lastTimerRun ? new Date(lastTimerRun).toISOString() : "never this session"}) — sweeping.`
   );
-  await purgeTimer();
-  return true;
-}
-
-/**
- * Parse "HH:MM" (24h) with strict validation.
- *
- * @param {string} value
- * @returns {{ hours: number, minutes: number } | null}
- */
-function parseAbsoluteTime(value) {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(String(value ?? "").trim());
-  if (!match) {
-    return null;
-  }
-  const hours = Number(match[1]);
-  const minutes = Number(match[2]);
-  if (hours > 23 || minutes > 59) {
-    return null;
-  }
-  return { hours, minutes };
+  return startMarkedRun({ lastTimerRun: nowMs });
 }
 
 /**

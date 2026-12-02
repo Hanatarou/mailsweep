@@ -60,7 +60,9 @@ the url listener and the legacy preference names):
   Thunderbird was closed at the target minute, the sweep runs at the first
   opportunity instead of being silently skipped (the original's behavior).
   Enabling the interval timer never sweeps on the spot: an overdue interval
-  counts from that moment.
+  counts from that moment, and with no repeat, a first run whose delay has
+  already passed waits for the next start. A daily run that falls while another sweep is
+  running waits for it instead of being skipped.
 - **Parallel execution** — accounts are swept in parallel (junk → trash →
   compaction stays sequential within an account), so many-account setups
   finish dramatically faster than a strictly sequential run.
@@ -70,9 +72,10 @@ the url listener and the legacy preference names):
   original fork ([tb bug 1977840](https://bugzilla.mozilla.org/show_bug.cgi?id=1977840)).
 - **Run watchdog** — a stalled Thunderbird urlListener can never deadlock
   a sweep; every native wait is raced against a generous timeout.
-- **Run lock** — a manual click while a scheduled sweep is mid-flight is
-  dropped with a log entry instead of interleaving two purges of the same
-  folder databases (the original had no guard).
+- **Run lock** — a manual click while a sweep is mid-flight is dropped,
+  with a notification, instead of interleaving two purges of the same
+  folder databases (the original had no guard). A folder whose operation
+  outlived the watchdog is left alone until Thunderbird reports it done.
 - **Statistics** — last run (accounts, messages deleted, disk reclaimed,
   duration, errors) and all-time totals, live on the Statistics tab.
 - **Summary notifications** — a "sweep finished: X junk + Y trash deleted,
@@ -101,13 +104,13 @@ the url listener and the legacy preference names):
   Chinese (Simplified), Arabic, Hindi, Bengali, Urdu, Turkish, Indonesian,
   Swahili.
 - **Thunderbird 128 → current** — original ESR through the latest monthly
-  release, with deprecation-safe API usage (`localizedName` fallbacks) and
-  **version-tolerant native calls**: nsIMsgFolder signatures moved across
-  releases (msgWindow removal, `compactAll` gaining `expunge`), so every
-  call goes through an adapter that tries the current signature and falls
-  back to the historical one. The experiment has **zero top-level chrome
-  module imports**: modules are resolved lazily, with XPCOM-contract
-  fallbacks, and every probe is reported by Diagnostics.
+  release, with deprecation-safe API usage (`localizedName` fallbacks).
+  nsIMsgFolder signatures differ between releases (a window argument
+  became a boolean, `compactAll` gained `expunge`); the arguments passed
+  fit both shapes, so each native operation is started exactly once. The
+  experiment has **zero top-level chrome module imports**: modules are
+  resolved lazily, with XPCOM-contract fallbacks, and every probe is
+  reported by Diagnostics.
 
 ### Why the menus use an experiment
 
@@ -124,9 +127,29 @@ error.
 ## What gets deleted
 
 Emptying Junk and Trash is **permanent**. Emptying Junk also removes the
-**subfolders inside Junk**, with their contents. The daily timer runs
-without confirmation. Enabling or retiming it after today's time waits for
+**subfolders inside Junk**, with their contents. A folder that is also an
+Inbox, Trash, Sent, Drafts, Templates, Archive or Outbox folder is never emptied
+as Junk, and a subfolder of Junk holding one of those is kept; the summary
+notification counts both. On IMAP accounts set to only mark messages as
+deleted, Junk messages are marked and leave the folder when it is
+compacted. On IMAP, removing
+Junk subfolders deletes only the local copy (as Thunderbird's own "Empty
+Junk" does): the server keeps them and they can reappear. Emptying an IMAP
+Trash while offline is queued for the next sync; the summary reports those
+messages as queued and they are not added to the statistics. The daily
+timer runs without confirmation. Enabling or retiming it after today's time waits for
 tomorrow.
+
+Unified ("Unified Folders") entries cannot be selected: Thunderbird does
+not expose them to add-ons. Select the real accounts instead.
+
+## What compaction does on IMAP
+
+Compacting reclaims space in the local copy. Compacting a **single IMAP
+folder** also expunges the messages marked as deleted on the server.
+Compacting a **whole account** follows Thunderbird: current ESR releases
+expunge as well, while on releases where `compactAll` has an `expunge`
+switch MailSweep leaves it off and the server is not touched.
 
 ## Installation
 
@@ -139,7 +162,8 @@ tomorrow.
 
 - **Xpunge ≤ 4.x** — nothing to do. On first start MailSweep imports your
   `extensions.xpunge.*` preferences (including folder selections, with
-  dead entries dropped) and clears the legacy pref tree.
+  dead entries dropped). The old preferences are left untouched, and
+  imported timers never run on the spot.
 - **Xpunge 5.x** — 5.x settings live inside Xpunge's own sandboxed
   storage, which no other add-on can read. Re-enter them on MailSweep's
   options pages: every tab mirrors the original's layout on purpose. Then
@@ -154,6 +178,7 @@ modules/
   config.mjs                  defaults + one-shot batched reads
   diagnostics.mjs             environment/capability report builder + clipboard copy
   logger.mjs                  console tap + 400-line log ring for the report
+  shared.mjs                  log prefix, write queue, account listing
   menustate.mjs               shared slot: what really happened to every menu layer
   migration.mjs               one-shot legacy pref import (via LegacyPrefs API)
   runner.mjs                  job builder, parallel executor, run lock,
@@ -165,7 +190,7 @@ modules/
 api/
   MailSweep/                  experiment: emptyJunk / emptyTrash / compact /
                               confirm / diagnose / injectToolsMenu
-  LegacyPrefs/                experiment: read + clear legacy prefs, resolve old URLs
+  LegacyPrefs/                experiment: read legacy prefs, resolve old URLs
 options/                      tabbed options page (incl. Diagnostics tab),
                               lazy <mail-folder-picker>
 ```
@@ -183,8 +208,8 @@ options/                      tabbed options page (incl. Diagnostics tab),
   `idleDispatch`, which can fire early on an idle main thread) and retries
   up to 5 times before giving up with the actual exit code. Disk savings
   are estimated by summing `expungedBytes` **before** compacting.
-- The **scheduler** checks once a minute via `browser.alarms` and applies
-  cheap early-outs (run lock, both timers off) before reading any state.
+- The **scheduler** checks once a minute via `browser.alarms`, reading only
+  the timer switches and times; folders are resolved when a sweep is due.
   Daily runs persist their last-run *day* (`YYYY-MM-DD`, local time), which
   is what makes catch-up possible without double-firing.
 - **Statistics and settings** live in `storage.local` under plain keys;

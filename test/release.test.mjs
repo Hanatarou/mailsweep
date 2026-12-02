@@ -121,8 +121,7 @@ for (const file of sourceFiles) {
     referenced.add(match[1]);
   }
   // First-argument literals only — conditional arguments (getMessage(value ?
-  // "yes" : "no")) compare VALUES, not locale keys; the conservative
-  // quoted-literal usage check lives in scripts/locale_audit.py instead.
+  // "yes" : "no")) compare VALUES, not locale keys.
   for (const match of text.matchAll(/getMessage\(\s*["']([A-Za-z0-9_]+)["']/g)) {
     referenced.add(match[1]);
   }
@@ -135,5 +134,5 @@ for (const key of referenced) {
 }
 
 console.log("RELEASE TESTS PASSED "
-  + `(version 1.0.0 consistent; ${locales.length} locales; `
+  + `(version ${manifest.version} consistent; ${locales.length} locales; `
   + `${referenced.size} i18n keys referenced; all manifest files present)`);

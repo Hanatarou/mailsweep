@@ -20,11 +20,16 @@
  */
 
 import { registerMailFolderPicker } from "./folderPicker.mjs";
-import { DEFAULTS, getAllConfig, setConfig } from "../modules/config.mjs";
-import { getStats, resetStats, humanBytes, humanDuration } from "../modules/stats.mjs";
+import {
+  accountNameOf,
+  DEFAULTS,
+  getAllConfig,
+  PROBE_FAILED,
+  setConfig,
+} from "../modules/config.mjs";
+import { getStats, humanBytes, humanDuration } from "../modules/stats.mjs";
 import { getMessage } from "../modules/i18n.mjs";
-
-const LOG_PREFIX = "MAILSWEEP:";
+import { listAccounts, LOG_PREFIX } from "../modules/shared.mjs";
 
 function $(selector) {
   return document.querySelector(selector);
@@ -34,14 +39,44 @@ function $$(selector) {
   return document.querySelectorAll(selector);
 }
 
+/** Show a failure on the page; the console alone is invisible to the user. */
+function showError(key, ex) {
+  console.error(LOG_PREFIX, key, ex);
+  const box = $("#page-error");
+  const reason = ex?.message ? ` (${ex.message})` : "";
+  box.textContent = `${getMessage(key)}${reason}`;
+  box.hidden = false;
+}
+
+/**
+ * Run a write triggered by the page, reporting a failure instead of leaving
+ * the screen showing something that was not saved.
+ *
+ * @param {() => Promise<*>} write
+ * @returns {Promise<boolean>} whether it succeeded
+ */
+async function attempt(write) {
+  try {
+    await write();
+    $("#page-error").hidden = true;
+    return true;
+  } catch (ex) {
+    showError("saveError", ex);
+    return false;
+  }
+}
+
 /** Save `text` as a downloaded file. */
 function downloadFile(fileName, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = fileName;
+  document.body.append(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  // Revoked later: the download may read the URL after click() returns.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -171,6 +206,22 @@ async function bindPreference(element, config) {
 
   showPreference(element, config[name]);
 
+  if (element.type === "time") {
+    // A cleared field is not saved, so show the time still in effect. On
+    // blur: restoring during "change" would fight the user's typing.
+    element.addEventListener("blur", async () => {
+      if (element.value) {
+        return;
+      }
+      try {
+        const stored = await browser.storage.local.get({ [name]: DEFAULTS[name] });
+        showPreference(element, stored[name]);
+      } catch (ex) {
+        showError("settingsLoadError", ex);
+      }
+    });
+  }
+
   element.addEventListener("change", () => {
     let next = element.value;
     if (element.type === "checkbox") {
@@ -179,9 +230,10 @@ async function bindPreference(element, config) {
       const parsed = Math.floor(Number(next));
       next = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
     }
-    setConfig(name, next).catch(ex =>
-      console.error(LOG_PREFIX, `Could not save "${name}":`, ex)
-    );
+    if (element.type === "time" && !next) {
+      return; // Half-typed or cleared: keep the saved time.
+    }
+    attempt(() => setConfig(name, next));
   });
 }
 
@@ -195,7 +247,7 @@ const PREFIXES = ["multi", "timer"];
  * Build the account × (Trash, Junk) grid for one prefix and wire its
  * select-all / clear buttons. Every toggle saves immediately.
  */
-async function buildAccountTree(prefix, accounts, config) {
+async function buildAccountTree(prefix, accounts, raw) {
   const tbody = $(`#${prefix}-tree tbody`);
 
   for (const account of accounts) {
@@ -227,7 +279,7 @@ async function buildAccountTree(prefix, accounts, config) {
     const ids = [...collect(kind)]
       .filter(box => box.checked)
       .map(box => box.dataset.folderId);
-    await setConfig(`${prefix}_${kind}_accounts`, ids);
+    await attempt(() => setConfig(`${prefix}_${kind}_accounts`, ids));
   };
 
   for (const kind of ["trash", "junk"]) {
@@ -248,11 +300,11 @@ async function buildAccountTree(prefix, accounts, config) {
     }
   }
 
-  // Restore stored selections (already resolved by getAllConfig).
+  // Restore from the stored ids: a folder that fails to resolve right now
+  // must stay ticked, or the next save would erase it.
   for (const kind of ["trash", "junk"]) {
-    const storedIds = new Set(
-      config[`${prefix}_${kind}_accounts`].map(folder => folder.id)
-    );
+    const stored = raw[`${prefix}_${kind}_accounts`];
+    const storedIds = new Set(Array.isArray(stored) ? stored : []);
     for (const box of collect(kind)) {
       box.checked = storedIds.has(box.dataset.folderId);
     }
@@ -270,15 +322,7 @@ const COMPACT_WHOLE_SUFFIX = () => getMessage("compactWhole");
  * "Account / Parent / Folder" for the rest.
  */
 async function describeFolder(folder) {
-  let accountName = folder.accountId;
-  try {
-    const account = await browser.accounts.get(folder.accountId);
-    if (account) {
-      accountName = account.name;
-    }
-  } catch {
-    // Raw id fallback.
-  }
+  const accountName = await accountNameOf(folder.accountId);
 
   if (folder.isRoot) {
     return { label: `${accountName} ${COMPACT_WHOLE_SUFFIX()}`, isRoot: true };
@@ -303,7 +347,7 @@ async function describeFolder(folder) {
  * Wire one prefix's compact list UI: picker + add button, multi-select
  * list, remove / add-all-accounts / remove-all buttons, and persistence.
  */
-function bindCompactList(prefix, accounts, config) {
+function bindCompactList(prefix, accounts, config, storedIds) {
   const picker = $(`#${prefix}-folder-picker`);
   const addButton = $(`#${prefix}-compact-add`);
   const list = $(`#${prefix}-compact-list`);
@@ -318,11 +362,14 @@ function bindCompactList(prefix, accounts, config) {
   };
 
   const save = async () => {
-    await setConfig(
-      prefKey,
-      [...list.options].map(option => option.value)
+    const saved = await attempt(() =>
+      setConfig(
+        prefKey,
+        [...list.options].map(option => option.value)
+      )
     );
     updateButtons();
+    return saved;
   };
 
   const addOption = (folderId, label) => {
@@ -350,11 +397,11 @@ function bindCompactList(prefix, accounts, config) {
       const folder = await browser.folders.get(folderId);
       const { label } = await describeFolder(folder);
       addOption(folderId, label);
-      await save();
+      // Left enabled after a failure, so a second click can retry.
+      addButton.disabled = await save();
     } catch (ex) {
-      console.error(LOG_PREFIX, `Could not add folder ${folderId}:`, ex);
+      showError("saveError", ex);
     }
-    addButton.disabled = true;
   });
 
   addAllButton.addEventListener("click", async () => {
@@ -380,14 +427,20 @@ function bindCompactList(prefix, accounts, config) {
 
   // Restore stored selections at once, so a save made while the labels are
   // still loading cannot drop entries; then refresh each label (accounts may
-  // have been renamed since the setting was saved).
-  for (const folder of config[prefKey]) {
-    const option = addOption(folder.id, folder.name);
-    describeFolder(folder)
-      .then(({ label }) => (option.textContent = label))
-      .catch(ex =>
-        console.warn(LOG_PREFIX, `Could not label compact entry ${folder.id}:`, ex)
-      );
+  // have been renamed since the setting was saved). Ids that cannot be
+  // resolved right now are listed too — otherwise the next save would erase
+  // them — and can be removed by hand.
+  const resolved = new Map(config[prefKey].map(folder => [folder.id, folder]));
+  for (const id of storedIds) {
+    const folder = resolved.get(id);
+    const option = addOption(id, folder?.name ?? id);
+    if (folder) {
+      describeFolder(folder)
+        .then(({ label }) => (option.textContent = label))
+        .catch(ex =>
+          console.warn(LOG_PREFIX, `Could not label compact entry ${id}:`, ex)
+        );
+    }
   }
   updateButtons();
 }
@@ -415,6 +468,9 @@ function bindRunNow() {
   // Poll the run lock; cheap message, and the button state self-corrects
   // even when a scheduled run started outside this page.
   const poll = async () => {
+    if (document.hidden) {
+      return;
+    }
     try {
       const { running } = await browser.runtime.sendMessage({ type: "is-running" });
       setRunning(!!running);
@@ -435,7 +491,10 @@ function renderStats({ last, totals }) {
   $("#stats-last").hidden = !last;
 
   if (last) {
-    $("#stat-finished").textContent = new Date(last.finishedAt).toLocaleString();
+    // 0 means the stored time is missing, not 1970.
+    $("#stat-finished").textContent = last.finishedAt
+      ? new Date(last.finishedAt).toLocaleString()
+      : "–";
     $("#stat-duration").textContent = humanDuration(last.durationMs);
     $("#stat-accounts").textContent = String(last.accounts.length);
     $("#stat-junk").textContent = String(last.totals.junkDeleted);
@@ -479,9 +538,13 @@ async function refreshStats() {
 
 function bindStats() {
   $("#reset-stats").addEventListener("click", async () => {
-    await resetStats();
-    await refreshStats();
-    console.info(LOG_PREFIX, getMessage("statsResetOk"));
+    const done = await attempt(async () => {
+      await browser.runtime.sendMessage({ type: "reset-stats" });
+      await refreshStats();
+    });
+    if (done) {
+      console.info(LOG_PREFIX, getMessage("statsResetOk"));
+    }
   });
 
   // Live refresh while the page is open — a sweep triggered from the Multi
@@ -548,7 +611,7 @@ function bindDiagnostics() {
       output.hidden = !reportText;
       copyButton.disabled = !reportText;
       downloadButton.disabled = !reportText;
-      if (reportText.includes("PROBE FAILED")) {
+      if (reportText.includes(PROBE_FAILED)) {
         status.textContent = getMessage("diagFailed");
       }
     } catch (ex) {
@@ -620,6 +683,8 @@ function bindDiagnostics() {
 /* Settings backup (export / import)                                       */
 /* ---------------------------------------------------------------------- */
 
+const IMPORT_STATUS_KEY = "mailsweep.importStatus";
+
 function bindSettingsBackup() {
   const status = $("#import-status");
 
@@ -627,19 +692,31 @@ function bindSettingsBackup() {
     status.textContent = message;
   };
 
+  // The result of an import, handed over across the reload that follows it.
+  try {
+    setStatus(sessionStorage.getItem(IMPORT_STATUS_KEY) ?? "");
+    sessionStorage.removeItem(IMPORT_STATUS_KEY);
+  } catch {
+    // No session storage: the status is just not repeated.
+  }
+
   $("#export-settings").addEventListener("click", async () => {
     // Export the RAW stored values (folder ids included) — a settings file
     // must round-trip exactly, not the resolved view of them.
-    const raw = await browser.storage.local.get(DEFAULTS);
-    downloadFile(
-      "mailsweep-settings.json",
-      JSON.stringify(
-        { app: "mailsweep", kind: "settings", version: 1, settings: raw },
-        null,
-        2
-      ),
-      "application/json"
-    );
+    try {
+      const raw = await browser.storage.local.get(DEFAULTS);
+      downloadFile(
+        "mailsweep-settings.json",
+        JSON.stringify(
+          { app: "mailsweep", kind: "settings", version: 1, settings: raw },
+          null,
+          2
+        ),
+        "application/json"
+      );
+    } catch (ex) {
+      showError("settingsLoadError", ex);
+    }
   });
 
   $("#import-settings").addEventListener("click", () => {
@@ -664,6 +741,8 @@ function bindSettingsBackup() {
       const skipped = [];
       for (const [name, value] of Object.entries(parsed.settings ?? {})) {
         if (!(name in DEFAULTS)) {
+          skipped.push(name);
+          console.warn(LOG_PREFIX, `Import skipped unknown setting "${name}".`);
           continue;
         }
         try {
@@ -674,15 +753,22 @@ function bindSettingsBackup() {
           console.warn(LOG_PREFIX, `Import skipped "${name}":`, ex);
         }
       }
-      if (applied === 0 && skipped.length > 0) {
+      // Nothing imported (empty or unrecognised file) is not a success.
+      if (applied === 0) {
         setStatus(getMessage("importErr"));
         return;
       }
-      setStatus(
-        skipped.length
-          ? getMessage("importPartial", [String(skipped.length)])
-          : getMessage("importOk")
-      );
+      // Name the first few skipped entries: the console is out of reach.
+      const names = skipped.slice(0, 5).join(", ") + (skipped.length > 5 ? ", …" : "");
+      const result = skipped.length
+        ? `${getMessage("importPartial", [String(skipped.length)])} (${names})`
+        : getMessage("importOk");
+      setStatus(result);
+      try {
+        sessionStorage.setItem(IMPORT_STATUS_KEY, result);
+      } catch {
+        // Optional.
+      }
       // Reload so every bound control re-renders from imported state.
       setTimeout(() => location.reload(), 600);
     } catch (ex) {
@@ -698,6 +784,17 @@ function bindSettingsBackup() {
 /* Init                                                                    */
 /* ---------------------------------------------------------------------- */
 
+/** The account tables and compact lists of the two sweep tabs. */
+async function initTargets(config) {
+  const accounts = await listAccounts();
+  const raw = await browser.storage.local.get(DEFAULTS);
+  for (const prefix of PREFIXES) {
+    await buildAccountTree(prefix, accounts, raw);
+    const stored = raw[`${prefix}_compact_folders`];
+    bindCompactList(prefix, accounts, config, Array.isArray(stored) ? stored : []);
+  }
+}
+
 async function init() {
   localizePage();
   registerMailFolderPicker();
@@ -709,14 +806,21 @@ async function init() {
     $("#version").textContent = "";
   }
 
-  const accounts = await browser.accounts.list(false);
+  // Independent sections first, so a failure further down cannot leave the
+  // whole page dead (Diagnostics is needed exactly then).
+  bindRunNow();
+  bindStats();
+  bindSettingsBackup();
+  bindDiagnostics();
+
   // One resolved read for the whole page: folder lists arrive as real
   // folder objects (ids that cannot be resolved are skipped).
-  const config = await getAllConfig();
-
-  for (const prefix of PREFIXES) {
-    await buildAccountTree(prefix, accounts, config);
-    bindCompactList(prefix, accounts, config);
+  let config;
+  try {
+    config = await getAllConfig();
+  } catch (ex) {
+    showError("settingsLoadError", ex);
+    return;
   }
 
   for (const element of $$("[data-preference]")) {
@@ -724,10 +828,13 @@ async function init() {
   }
   bindPreferenceSync();
 
-  bindRunNow();
-  bindStats();
-  bindSettingsBackup();
-  bindDiagnostics();
+  try {
+    await initTargets(config);
+  } catch (ex) {
+    // Empty tables would read as "no accounts".
+    showError("loadError", ex);
+    return;
+  }
 
   console.info(LOG_PREFIX, "Options page ready.");
 }

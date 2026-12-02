@@ -22,11 +22,10 @@
  * report whose job is to identify the installation would be useless.
  */
 
-import { getAllConfig } from "./config.mjs";
+import { getAllConfig, PROBE_FAILED } from "./config.mjs";
 import { recentLogLines } from "./logger.mjs";
 import { getMenuState } from "./menustate.mjs";
-
-const LOG_PREFIX = "MAILSWEEP:";
+import { LOG_PREFIX } from "./shared.mjs";
 
 /** Matches an e-mail address anywhere in a line. */
 const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
@@ -75,17 +74,16 @@ function osFriendly(os) {
 }
 
 /**
- * Read one WebExtension-side environment fact, or record why it could not be
- * read. Every source fails independently — the report then shows exactly
- * which sources are dead instead of a bare "-".
+ * Run one environment source. A failure is recorded under its label, so the
+ * report says which sources are dead instead of a bare "-".
  *
  * @param {string} label - source name for the error trail
- * @param {Function} fn - setter; MUST NOT throw past this wrapper
+ * @param {Function} fn - sync or async setter
  * @param {object} weEnv - accumulator ({values, errors})
  */
-function trySource(label, fn, weEnv) {
+async function trySource(label, fn, weEnv) {
   try {
-    fn();
+    await fn();
   } catch (ex) {
     weEnv.errors.push(`${label}: ${ex?.message ?? String(ex)}`);
   }
@@ -110,46 +108,31 @@ async function collectWebExtensionEnv() {
     platformInfo: null,
     errors: [],
   };
-  trySource("runtime.getManifest", () => {
+  await trySource("runtime.getManifest", () => {
     weEnv.manifestVersion = browser.runtime.getManifest()?.version ?? null;
   }, weEnv);
-  trySource("runtime.id", () => {
+  await trySource("runtime.id", () => {
     weEnv.extensionId = browser.runtime.id ?? null;
   }, weEnv);
-  trySource("i18n.getUILanguage", () => {
+  await trySource("i18n.getUILanguage", () => {
     weEnv.uiLanguage =
       typeof browser.i18n?.getUILanguage === "function"
         ? browser.i18n.getUILanguage()
         : null;
   }, weEnv);
-  await trySourceAsync("runtime.getBrowserInfo", async () => {
+  await trySource("runtime.getBrowserInfo", async () => {
     weEnv.browserInfo =
       typeof browser.runtime?.getBrowserInfo === "function"
         ? await browser.runtime.getBrowserInfo()
         : null;
   }, weEnv);
-  await trySourceAsync("runtime.getPlatformInfo", async () => {
+  await trySource("runtime.getPlatformInfo", async () => {
     weEnv.platformInfo =
       typeof browser.runtime?.getPlatformInfo === "function"
         ? await browser.runtime.getPlatformInfo()
         : null;
   }, weEnv);
   return weEnv;
-}
-
-/**
- * Async variant of trySource() for sources that await a runtime call.
- *
- * @param {string} label - source name for the error trail
- * @param {Function} fn - async setter; MUST NOT reject past this wrapper
- * @param {object} weEnv - accumulator ({values, errors})
- */
-async function trySourceAsync(label, fn, weEnv) {
-  try {
-    await fn();
-  } catch (ex) {
-    weEnv.errors.push(`${label}: ${ex?.message ?? String(ex)}`);
-  }
 }
 
 /**
@@ -314,6 +297,10 @@ function renderDiag(diag) {
     }${diag.accountManager?.error ? ` — ${diag.accountManager.error}` : ""}`
   );
 
+  if (diag.mailSession) {
+    lines.push(`Mail session: ${diag.mailSession.ok ? "OK" : "UNAVAILABLE"}`);
+  }
+
   // A plain array on success, {error} on failure.
   const accounts = diag.accounts;
   lines.push("Accounts:");
@@ -378,7 +365,7 @@ function renderMenuIntegration(diag) {
   } else if (xul.ok) {
     const wins = xul.value?.windows;
     lines.push(
-      `  Tools menu (native injection): OK — ${xul.value.inserted} entries under "${xul.value.parent}"` +
+      `  Tools menu (native injection): OK — ${xul.value?.inserted ?? "?"} entries under "${xul.value?.parent ?? "?"}"` +
         (wins != null
           ? ` in ${wins} window(s)` +
             (xul.value?.failedWindows ? ` (${xul.value.failedWindows} window(s) failed)` : "")
@@ -414,6 +401,9 @@ function renderMenuIntegration(diag) {
         `menu bar hidden: ${mp.menubarHidden ? "yes — press Alt to show it" : "no"}`
       );
     }
+    if (mp.windowUrl) {
+      parts.push(`probed window: ${mp.windowUrl}`);
+    }
     lines.push(`  Window DOM probe: ${parts.join(" | ")}`);
   } else if (mp?.error) {
     lines.push(`  Window DOM probe failed: ${mp.error}`);
@@ -431,6 +421,15 @@ function renderMenuIntegration(diag) {
     );
   }
   return lines;
+}
+
+/** Damaged data costs one section of the report, never the whole report. */
+function renderSafely(render) {
+  try {
+    return render();
+  } catch (ex) {
+    return [`  (section failed: ${ex?.message ?? String(ex)})`];
+  }
 }
 
 /**
@@ -472,20 +471,20 @@ export async function buildDiagnosticReport({ includeEmails = false } = {}) {
   } catch (ex) {
     diagError = ex?.message ?? String(ex);
   }
-  sections.push(...renderEnvironment(diag, weEnv));
+  sections.push(...renderSafely(() => renderEnvironment(diag, weEnv)));
   if (diagError) {
     sections.push(
-      `  PROBE FAILED: ${diagError}` +
+      `  ${PROBE_FAILED}: ${diagError}` +
         `\n  (This usually means the experiment API itself failed to load.` +
         `\n   Remove and re-install the add-on.)`
     );
   } else {
-    sections.push(...renderDiag(diag));
+    sections.push(...renderSafely(() => renderDiag(diag)));
   }
 
   sections.push("");
   sections.push("== Menu integration");
-  sections.push(...renderMenuIntegration(diag));
+  sections.push(...renderSafely(() => renderMenuIntegration(diag)));
 
   sections.push("");
   sections.push("== Configured sweep targets");

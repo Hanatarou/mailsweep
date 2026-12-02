@@ -334,5 +334,39 @@
   },
   "importPartial": {
     "message": "已导入，但跳过了 $1 项设置 — 详情见控制台。"
+  },
+  "notifyBusy": {
+    "message": "清理正在进行中，请在完成后重试。"
+  },
+  "permanentHint": {
+    "message": "清空操作无法撤销。清空垃圾邮件时也会删除其中的子文件夹。"
+  },
+  "saveError": {
+    "message": "无法保存更改。请重新加载页面以查看已保存的内容。"
+  },
+  "loadError": {
+    "message": "无法加载账户。请重新加载页面后重试。"
+  },
+  "notifyQueued": {
+    "message": "等待联网后执行：$COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "已保留的受保护文件夹：$COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "无法加载设置。请重新加载此页面后重试。"
+  },
+  "notifyNothing": {
+    "message": "尚未设置任何清理目标。请在设置中选择账户或文件夹。"
   }
 }

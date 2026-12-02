@@ -334,5 +334,39 @@
   },
   "importPartial": {
     "message": "Importé, mais $1 paramètre(s) ignoré(s) — détails dans la console."
+  },
+  "notifyBusy": {
+    "message": "Un nettoyage est déjà en cours. Réessayez quand il sera terminé."
+  },
+  "permanentHint": {
+    "message": "Le vidage est définitif. Vider les indésirables supprime aussi les sous-dossiers."
+  },
+  "saveError": {
+    "message": "Impossible d’enregistrer la modification. Rechargez la page pour voir ce qui est enregistré."
+  },
+  "loadError": {
+    "message": "Impossible de charger les comptes. Rechargez la page pour réessayer."
+  },
+  "notifyQueued": {
+    "message": "En attente du retour en ligne : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "Dossiers protégés conservés : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "Impossible de charger les paramètres. Rechargez cette page pour réessayer."
+  },
+  "notifyNothing": {
+    "message": "Rien n’est encore configuré pour le nettoyage. Choisissez des comptes ou des dossiers dans les paramètres."
   }
 }

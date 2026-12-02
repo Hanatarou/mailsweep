@@ -16,6 +16,16 @@
             "optional": true,
             "description": "Number of messages deleted (emptyJunk / emptyTrash only)."
           },
+          "queued": {
+            "type": "number",
+            "optional": true,
+            "description": "Messages whose removal was only queued because Thunderbird is offline (emptyTrash only)."
+          },
+          "skipped": {
+            "type": "number",
+            "optional": true,
+            "description": "Junk subfolders deliberately kept because they hold a special folder (emptyJunk only)."
+          },
           "bytes": {
             "type": "number",
             "optional": true,
@@ -49,6 +59,11 @@
             "type": "any",
             "description": "{ok, accountCount, error} — availability of the XPCOM account manager."
           },
+          "mailSession": {
+            "type": "any",
+            "optional": true,
+            "description": "{ok} — availability of the mail session service used by the blocked-compaction wait."
+          },
           "accounts": {
             "type": "any",
             "description": "Per-account rows: key, type, display name, root URI, Junk/Trash folders with message counts and reclaimable bytes."
@@ -74,7 +89,7 @@
       {
         "name": "emptyJunk",
         "type": "function",
-        "description": "Empties every Junk folder of the account the given folder belongs to. Root folders of unified (smart) accounts recursively empty the real Junk folders behind them. Messages are deleted permanently (deleteStorage), in batches, never moved to the recipient's Trash.",
+        "description": "Empties every Junk folder of the account the given folder belongs to. Subfolders of Junk are removed with their contents; saved searches and special folders are never emptied. Messages are deleted permanently (deleteStorage), in batches, never moved to the recipient's Trash.",
         "async": true,
         "parameters": [
           {
@@ -87,7 +102,7 @@
       {
         "name": "emptyTrash",
         "type": "function",
-        "description": "Empties the Trash folder of the account the given folder belongs to. Root folders of unified (smart) accounts empty the Trash of every real server.",
+        "description": "Empties the Trash folder of the account the given folder belongs to.",
         "async": true,
         "parameters": [
           {

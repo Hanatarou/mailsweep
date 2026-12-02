@@ -51,7 +51,7 @@ const FILES = {
 
 /** Documented API surface per experiment namespace. */
 const EXPECTED_METHODS = {
-  LegacyPrefs: ["getUserPref", "clearUserPref", "getFolderForUrl"],
+  LegacyPrefs: ["getUserPref", "getFolderForUrl"],
   MailSweep: ["confirm", "diagnose", "emptyJunk", "emptyTrash", "compact", "injectToolsMenu"],
 };
 
@@ -635,6 +635,231 @@ await check("injectToolsMenu(): failure modes are reported, never thrown", async
   if (badSpec.ok || !/needs id, label, command/.test(badSpec.error)) {
     throw new Error(`invalid-entry case misreported: ${JSON.stringify(badSpec)}`);
   }
+});
+
+/* ---------------------------------------------------------------------- */
+/* Sweep primitives against stub folders                                   */
+/* ---------------------------------------------------------------------- */
+
+const FLAGS = {
+  Trash: 0x100, Sent: 0x200, SentMail: 0x200, Drafts: 0x400, Queue: 0x800,
+  Inbox: 0x1000, Virtual: 0x20, Templates: 0x400000, Archive: 0x4000,
+  Junk: 0x40000000, OfflineEvents: 0x8000,
+};
+
+const IMAP_DELETED = 0x200000;
+
+/** A native folder stub that records every destructive call. */
+function makeFolder(
+  uri,
+  { flags = 0, messages = 0, subFolders = [], type = "imap", markOnly = false, failAfter = Infinity, log }
+) {
+  let batches = 0;
+  let remaining = Array.from({ length: messages }, (_, i) => ({
+    messageKey: i + 1,
+    flags: 0,
+    QueryInterface() {
+      return this;
+    },
+  }));
+  const folder = {
+    URI: uri,
+    name: uri,
+    flags,
+    subFolders,
+    expungedBytes: 10,
+    server: { type, hostName: "host" },
+    get messages() {
+      let index = 0;
+      const snapshot = remaining;
+      return {
+        hasMoreElements: () => index < snapshot.length,
+        getNext: () => snapshot[index++],
+      };
+    },
+    deleteMessages(headers, msgWindow, deleteStorage, isMove, listener, allowUndo) {
+      log.push(["delete", uri, headers.length, msgWindow, deleteStorage, isMove, allowUndo]);
+      if (++batches > failAfter) {
+        listener.onStopCopy(1);
+        return;
+      }
+      if (markOnly) {
+        // IMAP "just mark it as deleted": the headers stay in the folder.
+        headers.forEach(header => (header.flags |= IMAP_DELETED));
+      } else {
+        remaining = remaining.slice(headers.length);
+      }
+      listener.onStopCopy(0);
+    },
+    propagateDelete(sub) {
+      log.push(["propagateDelete", sub.URI]);
+    },
+    emptyTrash(listener) {
+      log.push(["emptyTrash", uri, !!listener]);
+      listener?.OnStopRunningUrl(null, 0);
+    },
+    getTotalMessages: () => messages,
+    compact(listener, msgWindow) {
+      log.push(["compact", uri, msgWindow]);
+      listener.OnStopRunningUrl(null, 0);
+    },
+    compactAll(listener, msgWindow, expunge) {
+      log.push(["compactAll", uri, msgWindow, expunge]);
+      listener.OnStopRunningUrl(null, 0);
+    },
+  };
+  return folder;
+}
+
+function sweepApi(root, { offline = false } = {}) {
+  const sandbox = loadBoth(["LegacyPrefs", "MailSweep"]);
+  sandbox.Ci.nsMsgFolderFlags = FLAGS;
+  sandbox.Ci.nsMsgMessageFlags = { IMAPDeleted: IMAP_DELETED };
+  sandbox.Services.io = { offline };
+  sandbox.Ci.nsITimer = { TYPE_ONE_SHOT: 0 };
+  const folderManager = { get: () => root };
+  return new sandbox.MailSweep().getAPI({ extension: { folderManager } }).MailSweep;
+}
+
+const assert = (condition, message) => {
+  if (!condition) {
+    throw new Error(message);
+  }
+};
+const TARGET = { accountId: "a", path: "/" };
+
+await check("emptyJunk(): deletes junk, keeps special and virtual folders", async () => {
+  const log = [];
+  const inbox = makeFolder("imap://h/Junk/old/Inbox", { flags: FLAGS.Inbox, log });
+  const junk = makeFolder("imap://h/Junk", {
+    flags: FLAGS.Junk,
+    messages: 1500,
+    subFolders: [
+      makeFolder("imap://h/Junk/plain", { log }),
+      makeFolder("imap://h/Junk/old", { subFolders: [inbox], log }),
+    ],
+    log,
+  });
+  const nested = makeFolder("imap://h/Junk/plain", { flags: FLAGS.Junk, messages: 5, log });
+  const saved = makeFolder("imap://h/Saved", { flags: FLAGS.Junk | FLAGS.Virtual, messages: 5, log });
+  const sent = makeFolder("imap://h/Sent", { flags: FLAGS.Junk | FLAGS.SentMail, messages: 5, log });
+  const root = { server: junk.server, getFoldersWithFlags: () => [junk, nested, saved, sent] };
+  root.rootFolder = root;
+
+  const result = await sweepApi(root).emptyJunk(TARGET);
+  assert(result.deleted === 1500, `deleted ${result.deleted}`);
+  assert(result.ok && !result.error, "a kept folder is not an error");
+  const deletes = log.filter(entry => entry[0] === "delete");
+  assert(deletes.length === 2 && deletes.every(e => e[1] === junk.URI), "only Junk is emptied, in two batches");
+  assert(deletes[0][3] === null && deletes[0][4] === true && deletes[0][6] === false, "native arguments");
+  const removed = log.filter(e => e[0] === "propagateDelete").map(e => e[1]);
+  assert(removed.length === 1 && removed[0] === "imap://h/Junk/plain", `removed ${removed}`);
+  assert(result.skipped === 2, `skipped ${result.skipped}`);
+});
+
+await check("emptyJunk(): a Trash flagged as Junk is left alone", async () => {
+  const log = [];
+  const trash = makeFolder("imap://h/Trash", { flags: FLAGS.Junk | FLAGS.Trash, messages: 5, log });
+  const root = { server: trash.server, getFoldersWithFlags: () => [trash] };
+  root.rootFolder = root;
+
+  const result = await sweepApi(root).emptyJunk(TARGET);
+  assert(result.skipped === 1 && result.deleted === 0, `result ${JSON.stringify(result)}`);
+  assert(!log.some(entry => entry[0] === "delete"), "nothing deleted");
+});
+
+await check("emptyJunk(): mark-as-deleted folders finish, and are not redone", async () => {
+  const log = [];
+  const junk = makeFolder("imap://h/Junk", { flags: FLAGS.Junk, messages: 2500, markOnly: true, log });
+  const root = { server: junk.server, getFoldersWithFlags: () => [junk] };
+  root.rootFolder = root;
+  const api = sweepApi(root);
+
+  const first = await api.emptyJunk(TARGET);
+  assert(first.ok && first.deleted === 2500, `first ${JSON.stringify(first)}`);
+  const second = await api.emptyJunk(TARGET);
+  assert(second.ok && second.deleted === 0, `second ${JSON.stringify(second)}`);
+});
+
+await check("emptyJunk(): batches deleted before a failure are counted", async () => {
+  const log = [];
+  const junk = makeFolder("imap://h/Junk", { flags: FLAGS.Junk, messages: 2500, failAfter: 2, log });
+  const root = { server: junk.server, getFoldersWithFlags: () => [junk] };
+  root.rootFolder = root;
+
+  const result = await sweepApi(root).emptyJunk(TARGET);
+  assert(!result.ok && result.deleted === 2000, `result ${JSON.stringify(result)}`);
+});
+
+for (const [type, counted] of [["none", 4], ["imap", 0]]) {
+  await check(`emptyJunk(): ${type} subfolder messages counted as ${counted}`, async () => {
+    const log = [];
+    const inbox = makeFolder("x://h/Junk/keep/Inbox", { flags: FLAGS.Inbox, type, log });
+    const junk = makeFolder("x://h/Junk", {
+      flags: FLAGS.Junk,
+      type,
+      subFolders: [
+        makeFolder("x://h/Junk/sub", { messages: 4, type, log }),
+        makeFolder("x://h/Junk/keep", { subFolders: [inbox], type, log }),
+      ],
+      log,
+    });
+    const root = { server: junk.server, getFoldersWithFlags: () => [junk] };
+    root.rootFolder = root;
+    const result = await sweepApi(root).emptyJunk(TARGET);
+    assert(result.ok && result.skipped === 1, JSON.stringify(result));
+    assert(result.deleted === counted, `deleted ${result.deleted}`);
+  });
+}
+
+for (const [type, offline, waits] of [["imap", false, true], ["imap", true, false], ["none", false, false]]) {
+  await check(`emptyTrash(): ${type}, offline=${offline}`, async () => {
+    const log = [];
+    const trash = makeFolder("x://h/Trash", { type, messages: 3, log });
+    const root = { getFolderWithFlags: () => trash };
+    root.rootFolder = root;
+    const result = await sweepApi(root, { offline }).emptyTrash(TARGET);
+    const queued = offline ? 3 : 0;
+    assert(
+      result.ok && result.deleted === 3 - queued && result.queued === queued,
+      JSON.stringify(result)
+    );
+    assert(log.length === 1 && log[0][2] === waits, `listener passed: ${JSON.stringify(log)}`);
+  });
+}
+
+await check("compact(): each native call is made exactly once", async () => {
+  const log = [];
+  const folder = makeFolder("imap://h/F", { log });
+  const api = sweepApi(folder);
+  assert((await api.compact(TARGET)).ok, "single folder");
+  folder.isServer = true;
+  assert((await api.compact(TARGET)).ok, "account");
+  assert(
+    JSON.stringify(log) === JSON.stringify([["compact", folder.URI, null], ["compactAll", folder.URI, null, false]]),
+    JSON.stringify(log)
+  );
+});
+
+await check("compact(): a throwing native call is not retried with other arguments", async () => {
+  const folder = makeFolder("imap://h/F", { log: [] });
+  let calls = 0;
+  folder.compact = () => {
+    calls++;
+    throw new Error("busy");
+  };
+  const result = await sweepApi(folder).compact(TARGET);
+  assert(!result.ok && calls === 1, `ok=${result.ok} calls=${calls}`);
+});
+
+await check("a folder with an unfinished operation is left alone", async () => {
+  const folder = makeFolder("imap://h/F", { log: [] });
+  let calls = 0;
+  folder.compact = () => void calls++; // never notifies the listener
+  const api = sweepApi(folder);
+  api.compact(TARGET); // stays pending, like an operation past its watchdog
+  const second = await api.compact(TARGET);
+  assert(!second.ok && /still running/.test(second.error) && calls === 1, JSON.stringify(second));
 });
 
 if (failures) {

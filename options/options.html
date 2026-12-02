@@ -19,6 +19,8 @@
     </div>
   </header>
 
+  <p id="page-error" class="page-error" role="alert" hidden></p>
+
   <nav role="tablist" id="tabList" aria-label="__MSG_optionsTitle__">
     <button id="tab-single" role="tab" aria-controls="panel-single" aria-selected="true">__MSG_tabSingle__</button>
     <button id="tab-multi" role="tab" aria-controls="panel-multi" aria-selected="false">__MSG_tabMulti__</button>
@@ -36,6 +38,7 @@
     <section id="panel-single" role="tabpanel" aria-labelledby="tab-single" aria-hidden="false">
       <div class="card">
         <p class="hint">__MSG_introSingle__</p>
+        <p class="hint">__MSG_permanentHint__</p>
         <label class="check">
           <input type="checkbox" data-preference="empty_trash">
           <span>__MSG_optTrash__</span>
@@ -57,6 +60,7 @@
     <section id="panel-multi" role="tabpanel" aria-labelledby="tab-multi" aria-hidden="true">
       <fieldset class="card">
         <legend>__MSG_legendEmptied__</legend>
+        <p class="hint">__MSG_permanentHint__</p>
         <div class="tree-layout">
           <table id="multi-tree" class="tree-table">
             <thead>
@@ -132,6 +136,7 @@
 
       <fieldset class="card">
         <legend>__MSG_legendEmptied__</legend>
+        <p class="hint">__MSG_permanentHint__</p>
         <div class="tree-layout">
           <table id="timer-tree" class="tree-table">
             <thead>

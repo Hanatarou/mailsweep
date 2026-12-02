@@ -1,5 +1,94 @@
 # Changelog
 
+## 1.0.1 (2026-11-30)
+
+### Scheduler and settings
+
+- Settings imported from Xpunge no longer start a sweep in the first
+  minute after installation.
+- A daily or interval run that coincides with another sweep stays pending
+  instead of being counted as done.
+- The Xpunge preferences are no longer cleared. The import is retried at
+  the next start when the preferences cannot be read, and a folder list
+  that resolves to nothing keeps the default.
+- Importing a settings backup rejects invalid booleans, numbers and times,
+  including values of the wrong type;
+  clearing the daily time field keeps the saved time.
+- The scheduler reads folders only when a sweep is due.
+- An impossible daily time in the Xpunge preferences is not imported, and
+  stray spaces around saved folder URLs no longer drop a folder.
+- Xpunge settings that cannot be read, or folders that cannot be looked up,
+  are imported at a later start (up to five) instead of being given up.
+- An account that fails to resolve while the settings page loads stays
+  ticked, so the next save no longer drops it.
+- A sweep that fails unexpectedly shows the error badge and notification.
+- An Xpunge daily timer left at its default time is imported as 00:00, the
+  time it ran at, instead of 09:00.
+- A scheduled sweep is not repeated when its "already ran" mark cannot be
+  saved.
+- Importing a backup with no recognised setting is reported as a failure;
+  unknown settings are counted as skipped.
+- Two quick clicks on a timer entry in the Tools menu toggle it twice.
+
+### Sweep engine
+
+- Junk emptying never touches saved searches or folders that are also
+  Inbox, Trash, Sent, Drafts, Templates, Archive or Outbox.
+- Emptying an IMAP Trash while offline no longer waits two minutes and
+  then reports an error.
+- Native delete and compact calls are made once, with arguments that fit
+  both nsIMsgFolder signatures; the second-signature retry is gone.
+- A folder with an operation still running is not given another one.
+- The wait for a deletion grows with the number of messages, so large or
+  slow mailboxes are not reported as failed too early.
+- The wait for pending IMAP operations no longer misses a flag that clears
+  while it is being set up.
+- Corrected the XPCOM contract ids used when `MailServices.sys.mjs` cannot
+  be imported.
+- Removed the handling of unified ("smart") folders: add-ons cannot select
+  them, so it never ran.
+- A Junk folder or subfolder kept to protect a special folder is counted as
+  kept, not reported as an error.
+- IMAP accounts set to only mark messages as deleted no longer fail with
+  "made no progress", and Junk beyond the first 1000 messages is processed.
+- Messages deleted before a Junk emptying fails are still counted.
+- Messages in removed Junk subfolders are counted (not on IMAP, where only
+  the local copy is removed), and an offline IMAP Trash is reported as
+  queued instead of deleted.
+
+### Interface
+
+- A manual sweep requested while another is running now says so, and so
+  does one with nothing set up.
+- A cleared daily time field shows the time still in effect.
+- A newer notification replaces the older one of the same kind.
+- The settings page says when a change cannot be saved or the accounts
+  cannot be loaded; a failed "Add" can be retried.
+- The three sweep tabs state that emptying is permanent.
+- The error notification shows how many more errors there are.
+- The settings page stays usable if the account list fails to load.
+- Saved compaction entries whose folder cannot be found stay listed, so
+  the next save no longer drops them.
+- Damaged statistics no longer show or accumulate `NaN`; resetting them
+  cannot collide with a sweep that is finishing.
+- Fixed the folder picker's placeholder and re-attachment, and the
+  settings and report downloads being revoked too early.
+- Menu creation errors reported by Thunderbird now reach the diagnostics
+  log; Diagnostics shows whether the mail session service is available.
+- A failed settings export says so instead of doing nothing.
+- The result of a settings import stays on screen and names what was
+  skipped; save errors show their reason.
+- Opening a compose or message window no longer rebuilds the Tools menu.
+- The folder picker retries and then says when the accounts cannot be
+  loaded, and the page
+  says when the settings cannot.
+- Statistics show a dash, not a 1970 date, when the finish time is missing.
+- Failed notification and badge calls are logged as warnings instead of
+  surfacing as unhandled rejections.
+- Damaged data costs one section of the diagnostics report instead of the
+  whole report, which now also names the probed window.
+- Removed the obsolete `browser_style` manifest key.
+
 ## 1.0.0 — initial release (2026-11-29)
 
 The successor to the abandoned Xpunge add-on. Everything below

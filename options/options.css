@@ -82,7 +82,7 @@ body {
 }
 
 #tabList button:hover {
-  background: color-mix(in srgb, var(--background-color-box) 85%, currentColor);
+  background: color-mix(in srgb, var(--background-color-box, Canvas) 85%, currentColor);
   border-radius: 6px 6px 0 0;
 }
 
@@ -165,7 +165,7 @@ button {
 }
 
 button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--background-color-box) 85%, currentColor);
+  background: color-mix(in srgb, var(--background-color-box, Canvas) 85%, currentColor);
 }
 
 button:disabled {
@@ -294,4 +294,19 @@ select[multiple] option {
   border: 1px solid var(--ms-border);
   border-radius: var(--ms-radius);
   background: color-mix(in srgb, var(--background-color-box, Canvas) 92%, CanvasText);
+}
+
+.page-error {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid #c62828;
+  border-radius: 6px;
+  color: #c62828;
+  position: sticky;
+  top: 0;
+  background: var(--background-color-box, Canvas);
+}
+
+.page-error[hidden] {
+  display: none;
 }

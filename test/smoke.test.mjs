@@ -16,7 +16,7 @@
  *  10. folder-pane entry visibility + unresolved folder ids
  *
  * Run with:  node test/smoke.test.mjs
- * Exits non-zero on the first failing assertion.
+ * Runs every test and exits non-zero if any of them failed.
  */
 
 import assert from "node:assert/strict";
@@ -31,6 +31,10 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 /* Stub browser                                                            */
 /* ---------------------------------------------------------------------- */
 
+const VERSION = JSON.parse(
+  readFileSync(path.join(REPO_ROOT, "manifest.json"), "utf-8")
+).version;
+
 function makeBrowserStub() {
   const calls = {
     sweep: [],
@@ -38,7 +42,6 @@ function makeBrowserStub() {
     notifications: [],
     menusCreated: [],
     menusUpdated: [],
-    legacyCleared: [],
     toolsMenuInjected: [],
   };
   const commandListeners = [];
@@ -85,6 +88,12 @@ function makeBrowserStub() {
       local: {
         async get(defaults) {
           const out = {};
+          if (Array.isArray(defaults)) {
+            for (const key of defaults.filter(k => storageMap.has(k))) {
+              out[key] = structuredCloneSafe(storageMap.get(key));
+            }
+            return out;
+          }
           for (const [key, fallback] of Object.entries(defaults ?? {})) {
             out[key] = storageMap.has(key)
               ? structuredCloneSafe(storageMap.get(key))
@@ -118,8 +127,11 @@ function makeBrowserStub() {
     },
 
     menus: {
-      create: opts => {
+      create: (opts, callback) => {
         calls.menusCreated.push(opts);
+        if (callback) {
+          queueMicrotask(callback);
+        }
         return opts.id;
       },
       // NOTE: deliberately NO getAll() — Thunderbird's menus API has none.
@@ -178,8 +190,8 @@ function makeBrowserStub() {
     },
 
     notifications: {
-      create: opts => {
-        calls.notifications.push(opts);
+      create: (id, opts) => {
+        calls.notifications.push({ id, ...opts });
         return `notif-${calls.notifications.length}`;
       },
     },
@@ -216,7 +228,7 @@ function makeBrowserStub() {
             abi: "x86_64",
             locale: "pt-BR",
             requestedLocales: "pt-BR,pt",
-            // Deliberately stale: the real manifest now says 1.0.0, so the
+            // Deliberately stale: differs from the manifest, so the
             // report must surface the mismatch instead of trusting either
             // source blindly.
             extensionVersion: "0.9.0",
@@ -283,11 +295,6 @@ function makeBrowserStub() {
 
     LegacyPrefs: {
       getUserPref: async name => (legacyPrefs.has(name) ? legacyPrefs.get(name) : null),
-      clearUserPref: async name => {
-        legacyPrefs.delete(name);
-        calls.legacyCleared.push(name);
-        return true;
-      },
       getFolderForUrl: async url => {
         const map = {
           "mailbox://url1": "acc1:/",
@@ -431,9 +438,10 @@ async function testLegacyMigration() {
   assert.equal(current.storageMap.get("timer_absolute"), "07:30", "hours/minutes merged");
   assert.equal(current.storageMap.get("timer_interval_startup"), 15, "string number coerced");
   assert.ok(
-    current.calls.legacyCleared.includes("extensions.xpunge.multi.trash.accounts"),
-    "legacy pref cleared"
+    current.legacyPrefs.has("extensions.xpunge.multi.trash.accounts"),
+    "legacy prefs are left in place"
   );
+  assert.equal(current.storageMap.get("legacy_migrated"), true);
   console.log("PASS migration");
 }
 
@@ -603,6 +611,7 @@ async function testNothingConfigured() {
   assert.equal(await runner.purgeMulti(), null, "no run");
   assert.equal(opened, 1, "settings opened instead of doing nothing");
   assert.equal(current.calls.sweep.length, 0, "no sweep calls");
+  assert.ok(current.calls.notifications.some(n => n.message === "notifyNothing"));
   console.log("PASS nothing configured");
 }
 
@@ -660,8 +669,8 @@ async function testSummaryAlwaysFires() {
   });
 
   // Default sweep stub returns ok with deleted:0 / bytes:0 — a run that
-  // legitimately did nothing. Before build 4 this notification was
-  // suppressed and the run looked broken.
+  // legitimately did nothing. Suppressing the notification would make
+  // the run look broken.
   const summary = await runner.purgeMulti();
   assert.ok(summary, "run produced a summary");
   assert.equal(
@@ -751,6 +760,13 @@ async function testMenuCommandBridge() {
     true,
     "re-injected submenu reflects the toggle"
   );
+
+  // Two clicks before the first write lands still flip the switch twice.
+  await Promise.all([
+    current.fireMenuCommand("toggle-timer-interval"),
+    current.fireMenuCommand("toggle-timer-interval"),
+  ]);
+  assert.equal(current.storageMap.get("timer_interval_enabled"), true);
 
   // Diagnostics copy through the bridge: navigator.clipboard does not exist
   // under node, so the options-page fallback fires and the user is told.
@@ -864,7 +880,7 @@ async function testDiagReport() {
   assert.ok(report.includes("159.0"), "Thunderbird version in report");
 
   // --- environment section, with layered sources and no bare "-".
-  assert.ok(report.includes("Extension version: 1.0.0"), "extension version from manifest");
+  assert.ok(report.includes(`Extension version: ${VERSION}`), "extension version from manifest");
   assert.ok(report.includes("Extension id: mailsweep@test"), "extension id present");
   assert.ok(report.includes("Thunderbird: Thunderbird 159.0"), "app name+version line");
   assert.ok(report.includes("OS: Windows (WINNT, x86_64)"), "OS line with friendly name");
@@ -948,11 +964,332 @@ async function testDiagReport() {
   const noExp = await buildDiagnosticReport({ includeEmails: false });
   assert.ok(noExp.includes("PROBE FAILED"), "missing experiment spelled out");
   assert.ok(
-    noExp.includes("Extension version: 1.0.0"),
+    noExp.includes(`Extension version: ${VERSION}`),
     "environment survives a dead experiment"
   );
   current.browser.MailSweep.diagnose = realDiagnose;
   console.log("PASS diag report");
+}
+
+async function testMigrationDoesNotSweep() {
+  section("imported timers wait instead of sweeping on install");
+  await fresh();
+  const past = new Date(Date.now() - 2 * 60_000);
+  current.legacyPrefs.set("extensions.xpunge.timer.auto.absolute.check", true);
+  current.legacyPrefs.set("extensions.xpunge.timer.auto.absolute.hours", String(past.getHours()));
+  current.legacyPrefs.set("extensions.xpunge.timer.auto.absolute.minutes", String(past.getMinutes()));
+  current.legacyPrefs.set("extensions.xpunge.timer.auto.check", true);
+  current.legacyPrefs.set("extensions.xpunge.timer.auto.loop", "60");
+
+  const { migrateLegacyPrefs } = await mod("modules/migration.mjs", true);
+  const timer = await mod("modules/timer.mjs", true);
+  await migrateLegacyPrefs();
+  assert.equal(current.storageMap.get("timer_absolute_enabled"), true);
+  assert.equal(current.storageMap.get("timer_interval_enabled"), true);
+  await timer.startTimer();
+  await current.fireAlarm({ name: "mailsweep-tick" });
+  assert.equal(current.calls.sweep.length, 0, "no sweep right after migration");
+  assert.equal(current.storageMap.get("arm_timers_on_start"), false);
+  console.log("PASS migrated timers stay quiet");
+}
+
+async function testMigrationFailures() {
+  section("migration: API down retries; unresolved folders keep the default");
+  await fresh();
+  const { migrateLegacyPrefs } = await mod("modules/migration.mjs", true);
+  const read = current.browser.LegacyPrefs.getUserPref;
+  current.browser.LegacyPrefs.getUserPref = async () => {
+    throw new Error("down");
+  };
+  await migrateLegacyPrefs();
+  assert.notEqual(current.storageMap.get("legacy_migrated"), true, "retried next start");
+
+  current.browser.LegacyPrefs.getUserPref = read;
+  current.legacyPrefs.set("extensions.xpunge.multi.trash.accounts", "mailbox://gone");
+  await migrateLegacyPrefs();
+  assert.equal(current.storageMap.has("multi_trash_accounts"), false);
+  assert.equal(current.storageMap.get("legacy_migrated"), true);
+  console.log("PASS migration failures");
+}
+
+async function testDroppedTimerNotConsumed() {
+  section("daily timer is not consumed while another sweep runs");
+  await fresh();
+  const runner = await mod("modules/runner.mjs");
+  const timer = await mod("modules/timer.mjs", true);
+  await timer.startTimer();
+  await current.browser.storage.local.set({
+    notify_summary: false,
+    multi_junk_accounts: ["acc1:/"],
+  });
+  const due = new Date(Date.now() - 2 * 60_000);
+  await current.browser.storage.local.set({
+    timer_absolute_enabled: true,
+    timer_absolute: `${String(due.getHours()).padStart(2, "0")}:${String(due.getMinutes()).padStart(2, "0")}`,
+    timer_junk_accounts: ["acc1:/"],
+  });
+  await new Promise(r => setTimeout(r, 10));
+  await current.browser.storage.local.set({ dailyArmedAt: Date.now() - 86_400_000 });
+
+  let release;
+  current.setGate(new Promise(resolve => (release = resolve)));
+  const manual = runner.purgeMulti();
+  await new Promise(r => setTimeout(r, 20));
+  await current.fireAlarm({ name: "mailsweep-tick" });
+  assert.ok(!current.storageMap.get("lastAbsoluteDay"), "day still pending");
+
+  assert.equal(await runner.purgeMulti(), null, "second manual run dropped");
+  assert.ok(
+    current.calls.notifications.some(n => n.message === "notifyBusy"),
+    "the dropped click is explained"
+  );
+  release();
+  await manual;
+  console.log("PASS dropped timer");
+}
+
+async function testConfigValidation() {
+  section("setConfig rejects values that would poison the settings");
+  await fresh();
+  const { setConfig } = await mod("modules/config.mjs");
+  await assert.rejects(setConfig("empty_trash", "false"));
+  await assert.rejects(setConfig("timer_absolute", "25:99"));
+  await assert.rejects(setConfig("timer_interval_loop", "60abc"));
+  await assert.rejects(setConfig("timer_interval_loop", ""));
+  await assert.rejects(setConfig("timer_interval_loop", true));
+  await assert.rejects(setConfig("timer_interval_loop", ["45"]));
+  await assert.rejects(setConfig("timer_interval_loop", "  "));
+  await assert.rejects(setConfig("timer_absolute", ["09:00"]));
+  await setConfig("timer_interval_loop", -5);
+  assert.equal(current.storageMap.get("timer_interval_loop"), 0);
+  await setConfig("timer_interval_loop", 1e12);
+  assert.equal(current.storageMap.get("timer_interval_loop"), 100000);
+  console.log("PASS config validation");
+}
+
+async function testStatsRobust() {
+  section("damaged statistics never turn into NaN");
+  await fresh();
+  const stats = await mod("modules/stats.mjs");
+  await current.browser.storage.local.set({
+    stats_totals: { runs: 2 },
+    stats_last: { finishedAt: 1 },
+  });
+  const read = await stats.getStats();
+  assert.equal(read.last, null);
+  assert.equal(read.totals.errors, 0);
+  const totals = { junkDeleted: 1, trashDeleted: 2, bytesReclaimed: 3, compacted: 0, errors: 0 };
+  await Promise.all([
+    stats.resetStats(),
+    stats.recordRun({ finishedAt: 1, durationMs: 1, accounts: [], totals }),
+  ]);
+  assert.equal(current.storageMap.get("stats_totals").runs, 1, "writes stay in order");
+  console.log("PASS stats robustness");
+}
+
+async function testNotificationsAndCounts() {
+  section("queued and kept are announced; notification ids are fixed");
+  await fresh();
+  const runner = await mod("modules/runner.mjs");
+  current.setSweepResult("emptyJunk", { ok: true, deleted: 1, skipped: 2 });
+  current.setSweepResult("emptyTrash", { ok: true, deleted: 0, queued: 7 });
+  await current.browser.storage.local.set({
+    multi_junk_accounts: ["acc1:/"],
+    multi_trash_accounts: ["acc1:/"],
+  });
+  const summary = await runner.purgeMulti();
+  await runner.purgeMulti();
+  assert.equal(summary.totals.errors, 0);
+  const sent = current.calls.notifications;
+  assert.equal(sent.length, 2);
+  assert.ok(sent.every(n => n.id === "mailsweep-summary"), "same id both times");
+  assert.ok(sent[0].message.includes("notifyQueued[7]"));
+  assert.ok(sent[0].message.includes("notifySkipped[2]"));
+  console.log("PASS notifications and counts");
+}
+
+async function testInvalidLegacyTime() {
+  section("an impossible legacy daily time is not imported");
+  await fresh();
+  current.legacyPrefs.set("extensions.xpunge.timer.auto.absolute.check", true);
+  current.legacyPrefs.set("extensions.xpunge.timer.auto.absolute.hours", "24");
+  current.legacyPrefs.set("extensions.xpunge.timer.auto.absolute.minutes", "99");
+  const { migrateLegacyPrefs } = await mod("modules/migration.mjs", true);
+  await migrateLegacyPrefs();
+  assert.equal(current.storageMap.has("timer_absolute"), false);
+  assert.equal(current.storageMap.has("timer_absolute_enabled"), false);
+  console.log("PASS invalid legacy time");
+}
+
+async function testUnsavedTimerMark() {
+  section("a failed scheduler write does not repeat the sweep");
+  await fresh();
+  const timer = await mod("modules/timer.mjs", true);
+  await timer.startTimer();
+  await current.browser.storage.local.set({
+    notify_summary: false,
+    timer_interval_enabled: true,
+    timer_interval_loop: 60,
+    timer_junk_accounts: ["acc1:/"],
+  });
+  await new Promise(r => setTimeout(r, 10));
+  await current.browser.storage.local.set({ lastTimerRun: 0 });
+
+  const realSet = current.browser.storage.local.set;
+  current.browser.storage.local.set = async obj => {
+    if ("lastTimerRun" in obj) {
+      throw new Error("quota");
+    }
+    return realSet(obj);
+  };
+  await current.fireAlarm({ name: "mailsweep-tick" });
+  await current.fireAlarm({ name: "mailsweep-tick" });
+  assert.equal(current.calls.sweep.length, 1, "one sweep only");
+  console.log("PASS unsaved timer mark");
+}
+
+async function testAsyncCosmeticFailures() {
+  section("rejected notification and badge calls are handled");
+  await fresh();
+  const runner = await mod("modules/runner.mjs");
+  const rejected = () => Promise.reject(new Error("no"));
+  current.browser.notifications.create = rejected;
+  current.browser.browserAction.setBadgeText = rejected;
+  current.browser.browserAction.setBadgeBackgroundColor = rejected;
+  const stray = [];
+  const onStray = ex => stray.push(ex);
+  process.on("unhandledRejection", onStray);
+  await current.browser.storage.local.set({ multi_junk_accounts: ["acc1:/"] });
+  assert.ok(await runner.purgeMulti());
+  await new Promise(r => setTimeout(r, 20));
+  process.off("unhandledRejection", onStray);
+  assert.equal(stray.length, 0);
+  console.log("PASS cosmetic failures");
+}
+
+async function testFolderLookupUnavailable() {
+  section("folder lists are retried when no lookup is possible");
+  await fresh();
+  current.legacyPrefs.set("extensions.xpunge.single.trash", false);
+  current.legacyPrefs.set("extensions.xpunge.timer.trash.accounts", "mailbox://a");
+  const { migrateLegacyPrefs } = await mod("modules/migration.mjs", true);
+  const realLookup = current.browser.LegacyPrefs.getFolderForUrl;
+  current.browser.LegacyPrefs.getFolderForUrl = async () => {
+    throw new Error("unavailable");
+  };
+  await migrateLegacyPrefs();
+  assert.equal(current.storageMap.get("empty_trash"), false, "the rest is imported");
+  assert.ok(!current.storageMap.get("legacy_migrated"), "not consumed");
+
+  current.browser.LegacyPrefs.getFolderForUrl = async () => ({ id: "acc1:/" });
+  await migrateLegacyPrefs();
+  assert.deepEqual(current.storageMap.get("timer_trash_accounts"), ["acc1:/"]);
+  assert.equal(current.storageMap.get("arm_timers_on_start"), true);
+  assert.equal(current.storageMap.get("legacy_migrated"), true);
+  current.browser.LegacyPrefs.getFolderForUrl = realLookup;
+  console.log("PASS folder lookup retry");
+}
+
+async function testCrashIsAnnounced() {
+  section("a sweep that dies is announced");
+  await fresh();
+  const runner = await mod("modules/runner.mjs");
+  await current.browser.storage.local.set({ confirm_multi_action: true, multi_junk_accounts: ["acc1:/"] });
+  current.browser.MailSweep.confirm = async () => {
+    throw new Error("gone");
+  };
+  assert.equal(await runner.purgeMulti(), null);
+  assert.ok(current.calls.notifications.some(n => n.id === "mailsweep-errors"));
+  assert.equal(current.calls.badge.filter(b => "text" in b).at(-1).text, "!");
+  console.log("PASS crash announced");
+}
+
+async function testPartialLegacyTime() {
+  section("a half-read daily time waits for the retry");
+  await fresh();
+  const prefix = "extensions.xpunge.timer.auto.absolute.";
+  current.legacyPrefs.set(`${prefix}check`, true);
+  current.legacyPrefs.set(`${prefix}hours`, "9");
+  current.legacyPrefs.set(`${prefix}minutes`, "30");
+  const { migrateLegacyPrefs } = await mod("modules/migration.mjs", true);
+  const read = current.browser.LegacyPrefs.getUserPref;
+  current.browser.LegacyPrefs.getUserPref = async name => {
+    if (name === `${prefix}minutes`) {
+      throw new Error("unreadable");
+    }
+    return read(name);
+  };
+  await migrateLegacyPrefs();
+  assert.equal(current.storageMap.has("timer_absolute"), false);
+  assert.equal(current.storageMap.has("timer_absolute_enabled"), false);
+  assert.ok(!current.storageMap.get("legacy_migrated"));
+
+  current.browser.LegacyPrefs.getUserPref = read;
+  await migrateLegacyPrefs();
+  assert.equal(current.storageMap.get("timer_absolute"), "09:30");
+  assert.equal(current.storageMap.get("timer_absolute_enabled"), true);
+  assert.equal(current.storageMap.get("legacy_migrated"), true);
+  console.log("PASS partial legacy time");
+}
+
+async function testLegacyDefaultTimes() {
+  section("Xpunge's default halves of the daily time are \"00\"");
+  const prefix = "extensions.xpunge.timer.auto.absolute.";
+  for (const [prefs, expected] of [
+    [{}, "00:00"],
+    [{ hours: "9" }, "09:00"],
+    [{ minutes: "30" }, "00:30"],
+  ]) {
+    await fresh();
+    current.legacyPrefs.set(`${prefix}check`, true);
+    for (const [name, value] of Object.entries(prefs)) {
+      current.legacyPrefs.set(prefix + name, value);
+    }
+    const { migrateLegacyPrefs } = await mod("modules/migration.mjs", true);
+    await migrateLegacyPrefs();
+    assert.equal(current.storageMap.get("timer_absolute"), expected);
+    assert.equal(current.storageMap.get("timer_absolute_enabled"), true);
+  }
+  console.log("PASS legacy default times");
+}
+
+async function testOnlyMainWindowReinjects() {
+  section("only a new main window re-injects the Tools menu");
+  await fresh();
+  let created;
+  current.browser.windows = { onCreated: { addListener: fn => (created = fn) } };
+  const menus = await mod("modules/menus.mjs", true);
+  await menus.registerMenus();
+  const injected = () => current.calls.toolsMenuInjected.length;
+  const before = injected();
+  created({ type: "messageCompose" });
+  await new Promise(r => setTimeout(r, 1700));
+  assert.equal(injected(), before);
+  created({ type: "normal" });
+  await new Promise(r => setTimeout(r, 1700));
+  assert.equal(injected(), before + 1);
+  console.log("PASS main window only");
+}
+
+async function testMigrationGivesUp() {
+  section("a permanently unreadable value stops the retries");
+  await fresh();
+  const { migrateLegacyPrefs } = await mod("modules/migration.mjs", true);
+  const read = current.browser.LegacyPrefs.getUserPref;
+  current.browser.LegacyPrefs.getUserPref = async name => {
+    if (name.endsWith("single.junk")) {
+      throw new Error("corrupt");
+    }
+    return read(name);
+  };
+  for (let start = 1; start <= 4; start++) {
+    await migrateLegacyPrefs();
+    assert.ok(!current.storageMap.get("legacy_migrated"), `start ${start}`);
+  }
+  await migrateLegacyPrefs();
+  assert.equal(current.storageMap.get("legacy_migrated"), true);
+  current.browser.LegacyPrefs.getUserPref = read;
+  console.log("PASS migration gives up");
 }
 
 /* ---------------------------------------------------------------------- */
@@ -976,6 +1313,21 @@ const tests = [
   testPrune,
   testHumanBytes,
   testDiagReport,
+  testMigrationDoesNotSweep,
+  testMigrationFailures,
+  testDroppedTimerNotConsumed,
+  testConfigValidation,
+  testStatsRobust,
+  testNotificationsAndCounts,
+  testInvalidLegacyTime,
+  testUnsavedTimerMark,
+  testAsyncCosmeticFailures,
+  testFolderLookupUnavailable,
+  testCrashIsAnnounced,
+  testPartialLegacyTime,
+  testLegacyDefaultTimes,
+  testOnlyMainWindowReinjects,
+  testMigrationGivesUp,
 ];
 
 let failed = 0;
@@ -986,7 +1338,6 @@ for (const test of tests) {
     failed++;
     console.error(`\nFAIL: ${test.name}`);
     console.error(ex);
-    break;
   }
 }
 

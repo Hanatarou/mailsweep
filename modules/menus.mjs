@@ -21,13 +21,12 @@
  *      labels, which read as the opposite of their actual state.
  */
 
-import { getAllConfig, setConfig } from "./config.mjs";
-import { purgeAccount, purgeMulti } from "./runner.mjs";
+import { getTimerConfig, setConfig } from "./config.mjs";
+import { purgeAccount, purgeMulti, notify } from "./runner.mjs";
 import { copyDiagnosticReport } from "./diagnostics.mjs";
 import { setMenuState } from "./menustate.mjs";
 import { getMessage } from "./i18n.mjs";
-
-const LOG_PREFIX = "MAILSWEEP:";
+import { createQueue, LOG_PREFIX } from "./shared.mjs";
 
 /** One {id, ok} row per safeCreate() call of the current registration run. */
 let createResults = [];
@@ -55,43 +54,52 @@ const MENU_IDS = {
   folderPane: "mailsweep.menu.folderpane",
 };
 
+/** Queued, so two quick clicks flip a switch twice instead of once. */
+const toggleQueue = createQueue();
+
+function toggleSetting(key) {
+  return toggleQueue(async () => {
+    const cfg = await getTimerConfig();
+    await setConfig(key, !cfg[key]);
+  });
+}
+
 /** Commands understood by the onMenuCommand bridge (XUL → background). */
 const XUL_COMMANDS = {
   "purge-multi": () => purgeMulti(),
   "copy-diag": () => copyDiagFromMenu(),
   "open-settings": () => browser.runtime.openOptionsPage(),
-  "toggle-timer-interval": async () => {
-    const cfg = await getAllConfig();
-    await setConfig("timer_interval_enabled", !cfg.timer_interval_enabled);
-  },
-  "toggle-timer-daily": async () => {
-    const cfg = await getAllConfig();
-    await setConfig("timer_absolute_enabled", !cfg.timer_absolute_enabled);
-  },
+  "toggle-timer-interval": () => toggleSetting("timer_interval_enabled"),
+  "toggle-timer-daily": () => toggleSetting("timer_absolute_enabled"),
 };
 
 /**
- * browser.menus.create() that logs instead of throws. One refused entry must
- * not abort registerMenus() (and with it the whole background startup), and
- * the failure must land in the diagnostics ring — the next report then shows
- * exactly WHICH entry Thunderbird rejected, not just "menus missing".
+ * browser.menus.create() that logs instead of throws. Thunderbird reports a
+ * refused entry through the creation callback and runtime.lastError, not
+ * only by throwing, so both are checked. A refusal must not abort
+ * registerMenus(), and it must land in the diagnostics ring.
  *
  * @param {object} properties
- * @returns {boolean} whether the create call succeeded
+ * @returns {Promise<boolean>} whether the entry was created
  */
 function safeCreate(properties) {
-  let ok = false;
-  try {
-    browser.menus.create(properties);
-    ok = true;
-  } catch (ex) {
-    console.error(
-      LOG_PREFIX,
-      `Menu entry "${properties.id}" could not be created: ${ex?.message ?? ex}`
-    );
-  }
-  createResults.push({ id: properties.id, ok });
-  return ok;
+  return new Promise(resolve => {
+    const finish = error => {
+      if (error) {
+        console.error(
+          LOG_PREFIX,
+          `Menu entry "${properties.id}" could not be created: ${error?.message ?? error}`
+        );
+      }
+      createResults.push({ id: properties.id, ok: !error });
+      resolve(!error);
+    };
+    try {
+      browser.menus.create(properties, () => finish(browser.runtime.lastError));
+    } catch (ex) {
+      finish(ex);
+    }
+  });
 }
 
 /**
@@ -102,15 +110,11 @@ function safeCreate(properties) {
  */
 export async function copyDiagFromMenu() {
   const outcome = await copyDiagnosticReport();
-  try {
-    browser.notifications.create({
-      type: "basic",
-      title: getMessage("extensionName"),
-      message: getMessage(outcome === "copied" ? "diagCopied" : "diagOpenOptions"),
-    });
-  } catch {
-    // Notifications unavailable — the copy itself may still have succeeded.
-  }
+  notify(
+    "diag",
+    getMessage("extensionName"),
+    getMessage(outcome === "copied" ? "diagCopied" : "diagOpenOptions")
+  );
 }
 
 /**
@@ -153,7 +157,7 @@ function scheduleInjectionRetry() {
  * included, so the native menu can be rebuilt in one call whenever the
  * settings change.
  *
- * @param {object} cfg - getAllConfig() result
+ * @param {object} cfg - getTimerConfig() result
  * @returns {{rootLabel: string, entries: Array<object>}}
  */
 function buildInjectionSpec(cfg) {
@@ -206,7 +210,7 @@ async function injectToolsMenuNow() {
         error: "browser.MailSweep.injectToolsMenu is not available (experiment not loaded)",
       };
     } else {
-      const cfg = await getAllConfig();
+      const cfg = await getTimerConfig();
       lastInjection = await inject.call(browser.MailSweep, buildInjectionSpec(cfg));
     }
   } catch (ex) {
@@ -218,10 +222,10 @@ async function injectToolsMenuNow() {
 
   if (lastInjection?.ok) {
     retriesLeft = INJECTION_MAX_RETRIES;
-    const wins = lastInjection.value.windows;
+    const wins = lastInjection.value?.windows;
     console.info(
       LOG_PREFIX,
-      `Tools menu injected: ${lastInjection.value.inserted} entries under "${lastInjection.value.parent}"` +
+      `Tools menu injected: ${lastInjection.value?.inserted ?? "?"} entries under "${lastInjection.value?.parent ?? "?"}"` +
         (wins != null
           ? ` (${wins} window(s)${lastInjection.value.failedWindows ? `, ${lastInjection.value.failedWindows} failed` : ""})`
           : "") +
@@ -250,7 +254,8 @@ async function injectToolsMenuNow() {
 function publishMenuState() {
   setMenuState({
     folderPane: {
-      created: createResults.every(entry => entry.ok),
+      // every() is true for an empty list: nothing created is not success.
+      created: createResults.length > 0 && createResults.every(entry => entry.ok),
       refused: createResults.filter(entry => !entry.ok).map(entry => entry.id),
     },
     xulToolsMenu: lastInjection,
@@ -264,7 +269,6 @@ function publishMenuState() {
  * injection drops its previous elements before rebuilding).
  */
 export async function registerMenus() {
-  const cfg = await getAllConfig();
   createResults = [];
   lastInjection = null;
 
@@ -296,7 +300,7 @@ export async function registerMenus() {
 
   /* Folder pane context menu (WebExtension menus) — visible only on a
    * single account root. */
-  safeCreate({
+  await safeCreate({
     id: MENU_IDS.folderPane,
     contexts: ["folder_pane"],
     title: getMessage("menuFolderPane"),
@@ -324,12 +328,16 @@ export async function registerMenus() {
     // update+refresh round-trip makes the context menu flicker.
     const currentlyListed = info.menuIds.includes(MENU_IDS.folderPane);
     if (visible !== currentlyListed) {
-      await browser.menus.update(MENU_IDS.folderPane, { visible });
-      await browser.menus.refresh();
-      // Defensive reset for the NEXT open: Thunderbird keeps the last
-      // visible state, and a stale visible=true would leak the entry into
-      // message/folder context menus where it makes no sense.
-      await browser.menus.update(MENU_IDS.folderPane, { visible: false });
+      try {
+        await browser.menus.update(MENU_IDS.folderPane, { visible });
+        await browser.menus.refresh();
+        // Defensive reset for the NEXT open: Thunderbird keeps the last
+        // visible state, and a stale visible=true would leak the entry into
+        // message/folder context menus where it makes no sense.
+        await browser.menus.update(MENU_IDS.folderPane, { visible: false });
+      } catch (ex) {
+        console.warn(LOG_PREFIX, "Folder-pane menu update failed:", ex);
+      }
     }
   });
 
@@ -352,10 +360,14 @@ export async function registerMenus() {
    * we inject again — the experiment touches the most recent window at call
    * time, not every window forever. Debounced and delayed so the new window
    * has finished loading its menu bar before we touch it; a fresh retry
-   * budget absorbs a window that is still mid-load. Fires for compose and
-   * other windows too — harmless, the injection is idempotent. */
+   * budget absorbs a window that is still mid-load.
+   * Compose, message and popup windows are ignored: "normal" is the main
+   * window, and a window without a type is treated as one. */
   if (browser.windows?.onCreated?.addListener) {
-    browser.windows.onCreated.addListener(() => {
+    browser.windows.onCreated.addListener(window => {
+      if (window?.type && window.type !== "normal") {
+        return;
+      }
       if (windowTimer) {
         clearTimeout(windowTimer);
       }

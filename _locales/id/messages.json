@@ -334,5 +334,39 @@
   },
   "importPartial": {
     "message": "Diimpor, tetapi $1 pengaturan dilewati — detail di konsol."
+  },
+  "notifyBusy": {
+    "message": "Pembersihan sedang berjalan. Coba lagi setelah selesai."
+  },
+  "permanentHint": {
+    "message": "Pengosongan bersifat permanen. Mengosongkan Sampah Spam juga menghapus subfolder di dalamnya."
+  },
+  "saveError": {
+    "message": "Perubahan tidak dapat disimpan. Muat ulang halaman untuk melihat yang tersimpan."
+  },
+  "loadError": {
+    "message": "Akun tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi."
+  },
+  "notifyQueued": {
+    "message": "Diantrekan sampai kembali online: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "Folder terlindungi dipertahankan: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "Pengaturan tidak dapat dimuat. Muat ulang halaman ini untuk mencoba lagi."
+  },
+  "notifyNothing": {
+    "message": "Belum ada yang diatur untuk dibersihkan. Pilih akun atau folder di pengaturan."
   }
 }

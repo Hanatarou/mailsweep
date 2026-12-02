@@ -334,5 +334,39 @@
   },
   "importPartial": {
     "message": "Importiert, aber $1 Einstellung(en) übersprungen — Details in der Konsole."
+  },
+  "notifyBusy": {
+    "message": "Eine Bereinigung läuft bereits. Bitte danach erneut versuchen."
+  },
+  "permanentHint": {
+    "message": "Das Leeren ist endgültig. Beim Leeren von Junk werden auch dessen Unterordner entfernt."
+  },
+  "saveError": {
+    "message": "Die Änderung konnte nicht gespeichert werden. Seite neu laden, um den gespeicherten Stand zu sehen."
+  },
+  "loadError": {
+    "message": "Die Konten konnten nicht geladen werden. Seite neu laden und erneut versuchen."
+  },
+  "notifyQueued": {
+    "message": "Vorgemerkt bis zur nächsten Verbindung: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "Geschützte Ordner behalten: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "Die Einstellungen konnten nicht geladen werden. Laden Sie diese Seite neu, um es erneut zu versuchen."
+  },
+  "notifyNothing": {
+    "message": "Es ist noch nichts zum Aufräumen eingerichtet. Wählen Sie in den Einstellungen Konten oder Ordner aus."
   }
 }

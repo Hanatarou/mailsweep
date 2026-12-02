@@ -17,13 +17,13 @@
  */
 
 import "./modules/logger.mjs";
+import { LOG_PREFIX } from "./modules/shared.mjs";
 import { migrateLegacyPrefs } from "./modules/migration.mjs";
 import { registerMenus, copyDiagFromMenu } from "./modules/menus.mjs";
 import { startTimer } from "./modules/timer.mjs";
 import { isRunning, purgeMulti } from "./modules/runner.mjs";
 import { buildDiagnosticReport } from "./modules/diagnostics.mjs";
-
-const LOG_PREFIX = "MAILSWEEP:";
+import { resetStats } from "./modules/stats.mjs";
 
 // One failing step must not leave the button and shortcuts unregistered.
 for (const step of [migrateLegacyPrefs, registerMenus, startTimer]) {
@@ -63,6 +63,10 @@ browser.runtime.onMessage.addListener(message => {
   if (message?.type === "purge-multi") {
     purgeMulti();
     return undefined;
+  }
+  if (message?.type === "reset-stats") {
+    // Written here so it cannot interleave with a finishing sweep.
+    return resetStats().then(() => ({ ok: true }));
   }
   if (message?.type === "is-running") {
     return Promise.resolve({ running: isRunning() });

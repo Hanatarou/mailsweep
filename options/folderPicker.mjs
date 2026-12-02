@@ -15,7 +15,8 @@
  *   - Click-outside closes the panel; Escape closes and returns focus.
  */
 
-const LOG_PREFIX = "MAILSWEEP:";
+import { getMessage } from "../modules/i18n.mjs";
+import { listAccounts, LOG_PREFIX } from "../modules/shared.mjs";
 
 class MailFolderPicker extends HTMLElement {
   #selectedFolderId = "";
@@ -36,18 +37,20 @@ class MailFolderPicker extends HTMLElement {
     this.#selectedRow =
       this.panel.querySelector(`[data-folder-id='${CSS.escape(value)}']`) ?? null;
     this.#selectedRow?.setAttribute("aria-selected", "true");
-    if (this.#selectedRow) {
-      this.placeholder.textContent = this.#selectedRow.dataset.path || this.#selectedRow.dataset.name;
-    }
+    this.placeholder.textContent = this.#selectedRow
+      ? this.#selectedRow.dataset.path || this.#selectedRow.dataset.name
+      : (this.getAttribute("aria-placeholder") ?? "");
   }
 
   connectedCallback() {
-    this.#selectedFolderId = this.getAttribute("selectedFolderId") ?? "";
+    // Runs again if the element is moved: attachShadow only works once.
+    if (!this.shadowRoot) {
+      this.#selectedFolderId = this.getAttribute("selectedFolderId") ?? "";
+      const shadow = this.attachShadow({ mode: "open" });
+      shadow.append(style(), buildStructure(this));
+    }
 
-    const shadow = this.attachShadow({ mode: "open" });
-    shadow.append(style(), buildStructure(this));
-
-    this.#outsideCloser = event => {
+    this.#outsideCloser ??= event => {
       if (this.#open && !event.composedPath().includes(this)) {
         this.closePanel();
       }
@@ -176,7 +179,7 @@ function style() {
       outline-offset: -2px;
     }
     .row:hover {
-      background: color-mix(in srgb, var(--background-color-box) 85%, currentColor);
+      background: color-mix(in srgb, var(--background-color-box, Canvas) 85%, currentColor);
     }
     .row[aria-selected="true"] {
       background: color-mix(in srgb, var(--color-accent, #2563eb) 25%, transparent);
@@ -293,10 +296,10 @@ function handleTreeKey(picker, event) {
   }
 }
 
-/** Level 0: the accounts. Always loaded up front (cheap, one call). */
+/** Level 0: the accounts. Always loaded up front. */
 async function loadTopLevel(picker, tree) {
   try {
-    const accounts = await browser.accounts.list(false);
+    const accounts = await listAccounts();
     for (const account of accounts) {
       tree.append(
         buildRow(picker, {
@@ -309,6 +312,10 @@ async function loadTopLevel(picker, tree) {
     }
   } catch (ex) {
     console.error(LOG_PREFIX, "Folder picker could not list accounts:", ex);
+    const failed = document.createElement("li");
+    failed.className = "loading";
+    failed.textContent = getMessage("loadError");
+    tree.append(failed);
   }
 }
 

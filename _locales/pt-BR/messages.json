@@ -334,5 +334,39 @@
   },
   "importPartial": {
     "message": "Importado, mas $1 configuração(ões) foram ignoradas — detalhes no console."
+  },
+  "notifyBusy": {
+    "message": "Já há uma varredura em andamento. Tente novamente quando ela terminar."
+  },
+  "permanentHint": {
+    "message": "O esvaziamento é permanente. Esvaziar o Spam também remove as subpastas dentro dele."
+  },
+  "saveError": {
+    "message": "Não foi possível salvar a alteração. Recarregue a página para ver o que está gravado."
+  },
+  "loadError": {
+    "message": "Não foi possível carregar as contas. Recarregue a página para tentar novamente."
+  },
+  "notifyQueued": {
+    "message": "Na fila até voltar a ficar online: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "Pastas protegidas preservadas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "Não foi possível carregar as configurações. Recarregue a página para tentar novamente."
+  },
+  "notifyNothing": {
+    "message": "Ainda não há nada configurado para limpar. Escolha contas ou pastas nas configurações."
   }
 }

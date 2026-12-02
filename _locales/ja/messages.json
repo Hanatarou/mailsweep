@@ -334,5 +334,39 @@
   },
   "importPartial": {
     "message": "インポートしましたが、$1件の設定をスキップしました。詳細はコンソールを参照してください。"
+  },
+  "notifyBusy": {
+    "message": "クリーンアップはすでに実行中です。完了後にもう一度お試しください。"
+  },
+  "permanentHint": {
+    "message": "削除は元に戻せません。迷惑メールを空にすると、その中のサブフォルダーも削除されます。"
+  },
+  "saveError": {
+    "message": "変更を保存できませんでした。ページを再読み込みして保存内容を確認してください。"
+  },
+  "loadError": {
+    "message": "アカウントを読み込めませんでした。ページを再読み込みしてください。"
+  },
+  "notifyQueued": {
+    "message": "オンラインになるまで保留: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "保護して残したフォルダー: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "設定を読み込めませんでした。このページを再読み込みしてもう一度お試しください。"
+  },
+  "notifyNothing": {
+    "message": "整理の対象がまだ設定されていません。設定でアカウントまたはフォルダーを選択してください。"
   }
 }

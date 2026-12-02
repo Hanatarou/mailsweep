@@ -14,7 +14,7 @@
 
   "description": "__MSG_extensionDescription__",
 
-  "version": "1.0.0",
+  "version": "1.0.1",
 
   "author": "Bruno Eduardo",
   "homepage_url": "https://github.com/Hanatarou/mailsweep",
@@ -79,8 +79,7 @@
   },
 
   "options_ui": {
-    "page": "options/options.html",
-    "browser_style": true
+    "page": "options/options.html"
   },
 
   "background": {

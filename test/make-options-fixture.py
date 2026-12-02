@@ -60,7 +60,7 @@ STUB = """<script>
     },
     i18n: { getMessage: (k, subs) => MESSAGES[k] ?? k },
     runtime: {
-      getManifest: () => ({ version: "1.0.0" }),
+      getManifest: () => ({ version: %s }),
       sendMessage: async () => ({ running: false }),
       onMessage: { addListener() {} },
     },
@@ -98,6 +98,7 @@ STUB = """<script>
                          "messagesDeleted": 1550, "bytesReclaimed": 42991616,
                          "errors": 2},
     }),
+    json.dumps(json.loads((ROOT / "manifest.json").read_text())["version"]),
 )
 
 html = (ROOT / "options/options.html").read_text()

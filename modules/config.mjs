@@ -8,10 +8,23 @@
  * not erase the user's selection.
  */
 
-const LOG_PREFIX = "MAILSWEEP:";
+import { LOG_PREFIX } from "./shared.mjs";
 
 /** Unresolved ids already reported: the config is read often. */
 const warnedIds = new Set();
+
+/** Heading of a failed probe in the diagnostics report; the page looks for it. */
+export const PROBE_FAILED = "PROBE FAILED";
+
+/** Display name of an account, falling back to its raw id. */
+export async function accountNameOf(accountId) {
+  try {
+    // false: the folder tree is not needed, only the name.
+    return (await browser.accounts.get(accountId, false))?.name ?? accountId;
+  } catch {
+    return accountId;
+  }
+}
 
 /** Every stored key, with its default value. */
 export const DEFAULTS = {
@@ -50,7 +63,7 @@ export const DEFAULTS = {
 };
 
 /** Keys whose stored value is an array of MailFolder ids. */
-const FOLDER_LIST_KEYS = new Set([
+export const FOLDER_LIST_KEYS = new Set([
   "multi_trash_accounts",
   "multi_junk_accounts",
   "multi_compact_folders",
@@ -64,6 +77,55 @@ const NUMBER_KEYS = new Set([
   "timer_interval_startup",
   "timer_interval_loop",
 ]);
+
+/** The scheduler's switches and times: every timer_* key that is not a list. */
+const TIMER_KEYS = Object.keys(DEFAULTS).filter(
+  key => key.startsWith("timer_") && !FOLDER_LIST_KEYS.has(key)
+);
+
+/** Largest accepted delay in minutes (the max of the options-page inputs). */
+const MAX_MINUTES = 100000;
+
+/** A stored or imported delay as a whole number of minutes, 0 = off. */
+function toMinutes(raw) {
+  const num = Math.floor(Number(raw));
+  return Number.isFinite(num) && num > 0 ? Math.min(num, MAX_MINUTES) : 0;
+}
+
+/**
+ * Parse "HH:MM" (24h) with strict validation.
+ *
+ * @param {string} value
+ * @returns {{ hours: number, minutes: number } | null}
+ */
+export function parseAbsoluteTime(value) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(value ?? "").trim());
+  if (!match) {
+    return null;
+  }
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours > 23 || minutes > 59) {
+    return null;
+  }
+  return { hours, minutes };
+}
+
+/**
+ * The scheduler switches and times only — no folder is resolved, so this is
+ * cheap enough to call on every tick.
+ *
+ * @returns {Promise<object>}
+ */
+export async function getTimerConfig() {
+  const stored = await browser.storage.local.get(
+    Object.fromEntries(TIMER_KEYS.map(key => [key, DEFAULTS[key]]))
+  );
+  for (const name of NUMBER_KEYS) {
+    stored[name] = toMinutes(stored[name]);
+  }
+  return stored;
+}
 
 /**
  * Read every setting in one batched call, normalised to DEFAULTS' types.
@@ -95,8 +157,7 @@ export async function getAllConfig() {
       });
       stored[name] = folders;
     } else if (NUMBER_KEYS.has(name)) {
-      const num = Number(raw);
-      stored[name] = Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+      stored[name] = toMinutes(raw);
     }
   }
 
@@ -119,7 +180,23 @@ export async function setConfig(name, value) {
       throw new Error(`${name} must be an array of folder id strings`);
     }
   } else if (typeof DEFAULTS[name] === "boolean") {
-    value = !!value;
+    // Not !!value: the string "false" in a hand-edited backup is truthy.
+    if (typeof value !== "boolean") {
+      throw new Error(`${name} must be true or false`);
+    }
+  } else if (NUMBER_KEYS.has(name)) {
+    // Number() alone would accept true, null or ["45"].
+    const typed =
+      typeof value === "number" || (typeof value === "string" && value.trim() !== "");
+    if (!typed || !Number.isFinite(Number(value))) {
+      throw new Error(`${name} must be a number of minutes`);
+    }
+    value = toMinutes(value);
+  } else if (
+    name === "timer_absolute" &&
+    (typeof value !== "string" || !parseAbsoluteTime(value))
+  ) {
+    throw new Error(`${name} must be HH:MM (24h)`);
   }
   return browser.storage.local.set({ [name]: value });
 }

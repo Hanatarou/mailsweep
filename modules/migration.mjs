@@ -10,13 +10,15 @@
  * Users of Xpunge 5.x re-enter their (few) settings once — every option
  * screen was deliberately laid out like the original to make that a
  * two-minute job. The migration runs exactly once (guarded by a storage
- * flag) and clears the legacy prefs afterwards so the old tree does not
- * linger in about:config.
+ * flag) and never touches the legacy prefs: Xpunge or a fork of it may
+ * still be using them.
  */
 
-import { DEFAULTS } from "./config.mjs";
+import { DEFAULTS, FOLDER_LIST_KEYS, parseAbsoluteTime } from "./config.mjs";
+import { LOG_PREFIX } from "./shared.mjs";
 
-const LOG_PREFIX = "MAILSWEEP:";
+/** Starts that may try an unreadable value before the migration gives up. */
+const MAX_ATTEMPTS = 5;
 
 /** Separator Xpunge ≤ 4.x used between folder URLs in one pref. */
 const URL_SEPARATOR = "   ";
@@ -42,16 +44,6 @@ const LEGACY_PREF_NAMES = {
   confirm_multi_action: "extensions.xpunge.settings.multi.confirm",
 };
 
-/** Config keys that hold folder id arrays (legacy values are URL strings). */
-const FOLDER_KEYS = new Set([
-  "multi_trash_accounts",
-  "multi_junk_accounts",
-  "multi_compact_folders",
-  "timer_trash_accounts",
-  "timer_junk_accounts",
-  "timer_compact_folders",
-]);
-
 /**
  * Run the migration once. Errors are caught per-entry: one unreadable
  * legacy value must not abort importing the rest.
@@ -59,23 +51,33 @@ const FOLDER_KEYS = new Set([
  * @returns {Promise<void>}
  */
 export async function migrateLegacyPrefs() {
-  const stored = await browser.storage.local.get({ legacy_migrated: false });
+  const stored = await browser.storage.local.get({
+    legacy_migrated: false,
+    legacy_attempts: 0,
+  });
   if (stored.legacy_migrated) {
     return;
   }
 
   const migrated = {};
-  const imported = [];
+  let reads = 0;
+  const failed = new Set();
 
   for (const [name, legacyPref] of Object.entries(LEGACY_PREF_NAMES)) {
     try {
       const value = await browser.LegacyPrefs.getUserPref(legacyPref);
+      reads++;
       if (value === null || value === undefined) {
         continue;
       }
 
-      if (FOLDER_KEYS.has(name)) {
+      if (FOLDER_LIST_KEYS.has(name)) {
         const folderIds = await migrateFolderList(String(value));
+        // Nothing resolved: keep the default rather than store an empty
+        // selection that looks like a choice.
+        if (!folderIds.length) {
+          continue;
+        }
         migrated[name] = folderIds;
       } else if (name === "timer_absolute_hours" || name === "timer_absolute_minutes") {
         // Merged into timer_absolute after the loop.
@@ -89,12 +91,12 @@ export async function migrateLegacyPrefs() {
         migrated[name] = value;
       }
 
-      imported.push(legacyPref);
       console.info(
         LOG_PREFIX,
         `Migrated legacy pref ${legacyPref} → ${name}.`
       );
     } catch (ex) {
+      failed.add(name);
       console.error(
         LOG_PREFIX,
         `Could not migrate legacy pref ${legacyPref}:`,
@@ -103,8 +105,19 @@ export async function migrateLegacyPrefs() {
     }
   }
 
-  // Merge the old hours/minutes pair into the new "HH:MM" string.
+  // Half a time must not be completed with "00": leave the whole daily timer
+  // for the retry.
+  if (failed.has("timer_absolute_hours") || failed.has("timer_absolute_minutes")) {
+    delete migrated.timer_absolute_hours;
+    delete migrated.timer_absolute_minutes;
+    delete migrated.timer_absolute_enabled;
+  }
+
+  // Merge the old hours/minutes pair into the new "HH:MM" string. Xpunge
+  // defaulted both to "00" and a value left at its default is not read, so a
+  // missing half is "00" — midnight when the timer is on and neither was set.
   if (
+    migrated.timer_absolute_enabled ||
     Object.hasOwn(migrated, "timer_absolute_hours") ||
     Object.hasOwn(migrated, "timer_absolute_minutes")
   ) {
@@ -113,28 +126,58 @@ export async function migrateLegacyPrefs() {
     migrated.timer_absolute = `${hours}:${minutes}`;
     delete migrated.timer_absolute_hours;
     delete migrated.timer_absolute_minutes;
+
+    // An impossible legacy time: do not run a daily sweep at an hour the
+    // user never chose, so the switch is not imported either.
+    if (!parseAbsoluteTime(migrated.timer_absolute)) {
+      console.warn(
+        LOG_PREFIX,
+        `Legacy daily time "${migrated.timer_absolute}" is invalid; daily timer not imported.`
+      );
+      delete migrated.timer_absolute;
+      delete migrated.timer_absolute_enabled;
+    }
+  }
+
+  // The prefs API itself is down: leave the flag unset and try next start.
+  if (failed.size && !reads) {
+    return;
+  }
+
+  // Never overwrite something already stored (a retried migration).
+  const existing = await browser.storage.local.get(Object.keys(migrated));
+  for (const key of Object.keys(migrated)) {
+    if (existing[key] !== undefined) {
+      delete migrated[key];
+    }
   }
 
   if (Object.keys(migrated).length) {
+    // Any imported timer setting, folder lists of a later retry included.
+    if (Object.keys(migrated).some(key => key.startsWith("timer_"))) {
+      migrated.arm_timers_on_start = true;
+    }
     await browser.storage.local.set(migrated);
-    console.info(
-      LOG_PREFIX,
-      `Imported ${Object.keys(migrated).length} setting(s) from legacy Xpunge prefs.`
-    );
+    console.info(LOG_PREFIX, "Imported settings from legacy Xpunge prefs.");
   } else {
     console.info(LOG_PREFIX, "No legacy Xpunge prefs to migrate.");
   }
 
-  await browser.storage.local.set({ legacy_migrated: true });
-
-  // Only now that everything is saved is it safe to drop the old values.
-  for (const legacyPref of imported) {
-    try {
-      await browser.LegacyPrefs.clearUserPref(legacyPref);
-    } catch (ex) {
-      console.error(LOG_PREFIX, `Could not clear legacy pref ${legacyPref}:`, ex);
+  // Something could not be read: what was imported stays, and the next start
+  // tries the rest (stored settings are never overwritten).
+  if (failed.size) {
+    const attempts = stored.legacy_attempts + 1;
+    if (attempts < MAX_ATTEMPTS) {
+      await browser.storage.local.set({ legacy_attempts: attempts });
+      console.warn(LOG_PREFIX, `${failed.size} setting(s) not imported yet; retrying at the next start.`);
+      return;
     }
+    console.warn(
+      LOG_PREFIX,
+      `Giving up after ${attempts} starts; not imported: ${[...failed].join(", ")}.`
+    );
   }
+  await browser.storage.local.set({ legacy_migrated: true });
 }
 
 /**
@@ -146,16 +189,16 @@ export async function migrateLegacyPrefs() {
  * @returns {Promise<string[]>}
  */
 async function migrateFolderList(rawValue) {
-  const urls = rawValue.split(URL_SEPARATOR).filter(url => url.trim());
+  const urls = rawValue
+    .split(URL_SEPARATOR)
+    .map(url => url.trim())
+    .filter(Boolean);
   const folderIds = [];
   for (const url of urls) {
-    try {
-      const folder = await browser.LegacyPrefs.getFolderForUrl(url);
-      if (folder?.id) {
-        folderIds.push(folder.id);
-      }
-    } catch (ex) {
-      console.error(LOG_PREFIX, `Dropping legacy folder "${url}":`, ex);
+    // null: the folder is gone. A rejection (no lookup possible) propagates.
+    const folder = await browser.LegacyPrefs.getFolderForUrl(url);
+    if (folder?.id) {
+      folderIds.push(folder.id);
     }
   }
   return folderIds;

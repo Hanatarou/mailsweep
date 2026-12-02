@@ -11,7 +11,7 @@
  * reclaimed" line answers that in two seconds.
  */
 
-const LOG_PREFIX = "MAILSWEEP:";
+import { createQueue, LOG_PREFIX } from "./shared.mjs";
 
 const STATS_LAST_KEY = "stats_last";
 const STATS_TOTALS_KEY = "stats_totals";
@@ -28,9 +28,50 @@ function emptyTotals() {
   };
 }
 
+/** A stored number, or 0 when it is missing or damaged. */
+function count(value) {
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+/** Stored totals with every field present and numeric (never NaN). */
+function normalizeTotals(stored) {
+  const totals = emptyTotals();
+  for (const key of Object.keys(totals)) {
+    totals[key] = count(stored?.[key]);
+  }
+  return totals;
+}
+
+/** Stored last-run summary in the expected shape, or null when unusable. */
+function normalizeLast(last) {
+  if (!last || !Array.isArray(last.accounts) || !last.totals) {
+    return null;
+  }
+  const numbers = row => ({
+    junkDeleted: count(row?.junkDeleted),
+    trashDeleted: count(row?.trashDeleted),
+    bytesReclaimed: count(row?.bytesReclaimed),
+    compacted: count(row?.compacted),
+  });
+  return {
+    ...last,
+    finishedAt: count(last.finishedAt),
+    durationMs: count(last.durationMs),
+    totals: { ...numbers(last.totals), errors: count(last.totals.errors) },
+    accounts: last.accounts.map(row => ({
+      ...numbers(row),
+      name: String(row?.name ?? ""),
+      errors: Array.isArray(row?.errors) ? row.errors : [],
+    })),
+  };
+}
+
+/** Pending statistics write; the next one starts after it. */
+const serialize = createQueue();
+
 /**
- * Format a byte count as a human string. Language-neutral digits with SI
- * units; every locale understands "12.4 MB".
+ * Format a byte count as a human string. Binary steps (1024) with the
+ * familiar KB/MB labels, as Thunderbird and Windows show sizes.
  *
  * @param {number} bytes
  * @returns {string}
@@ -76,16 +117,20 @@ export function humanDuration(ms) {
 
 /**
  * Record a finished sweep: store the per-run summary and increment the
- * all-time totals. The totals write uses read-modify-write; sweeps are
- * serialised by the runner's run lock, so no cross-run race exists.
+ * all-time totals. The totals write uses read-modify-write, so it is queued
+ * behind any pending statistics write (reset included).
  *
  * @param {object} summary - produced by runner.executeJobs()
  */
-export async function recordRun(summary) {
+export function recordRun(summary) {
+  return serialize(() => recordRunNow(summary));
+}
+
+async function recordRunNow(summary) {
   const totalsStored = await browser.storage.local.get({
     [STATS_TOTALS_KEY]: emptyTotals(),
   });
-  const totals = totalsStored[STATS_TOTALS_KEY];
+  const totals = normalizeTotals(totalsStored[STATS_TOTALS_KEY]);
 
   totals.runs += 1;
   totals.junkDeleted += summary.totals.junkDeleted;
@@ -114,11 +159,18 @@ export async function getStats() {
     [STATS_LAST_KEY]: null,
     [STATS_TOTALS_KEY]: emptyTotals(),
   });
-  return { last: stored[STATS_LAST_KEY], totals: stored[STATS_TOTALS_KEY] };
+  return {
+    last: normalizeLast(stored[STATS_LAST_KEY]),
+    totals: normalizeTotals(stored[STATS_TOTALS_KEY]),
+  };
 }
 
 /** Wipe both stats documents (Statistics tab "reset" button). */
-export async function resetStats() {
+export function resetStats() {
+  return serialize(() => resetStatsNow());
+}
+
+async function resetStatsNow() {
   await browser.storage.local.set({
     [STATS_LAST_KEY]: null,
     [STATS_TOTALS_KEY]: emptyTotals(),

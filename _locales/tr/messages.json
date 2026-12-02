@@ -334,5 +334,39 @@
   },
   "importPartial": {
     "message": "İçe aktarıldı, ancak $1 ayar atlandı — ayrıntılar konsolda."
+  },
+  "notifyBusy": {
+    "message": "Bir temizlik zaten sürüyor. Bittiğinde yeniden deneyin."
+  },
+  "permanentHint": {
+    "message": "Boşaltma kalıcıdır. Gereksiz klasörünü boşaltmak içindeki alt klasörleri de siler."
+  },
+  "saveError": {
+    "message": "Değişiklik kaydedilemedi. Kayıtlı durumu görmek için sayfayı yeniden yükleyin."
+  },
+  "loadError": {
+    "message": "Hesaplar yüklenemedi. Yeniden denemek için sayfayı yeniden yükleyin."
+  },
+  "notifyQueued": {
+    "message": "Çevrimiçi olunana kadar sırada: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "Korunan klasörler bırakıldı: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "Ayarlar yüklenemedi. Yeniden denemek için bu sayfayı yeniden yükleyin."
+  },
+  "notifyNothing": {
+    "message": "Henüz temizlenecek bir şey ayarlanmadı. Ayarlardan hesap veya klasör seçin."
   }
 }

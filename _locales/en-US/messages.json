@@ -338,5 +338,39 @@
   },
   "importPartial": {
     "message": "Imported, but $1 setting(s) were skipped — details in the console."
+  },
+  "notifyBusy": {
+    "message": "A sweep is already running. Try again when it finishes."
+  },
+  "permanentHint": {
+    "message": "Emptying is permanent. Emptying Junk also removes the subfolders inside it."
+  },
+  "saveError": {
+    "message": "Could not save the change. Reload this page to see what is stored."
+  },
+  "loadError": {
+    "message": "Could not load the accounts. Reload this page to try again."
+  },
+  "notifyQueued": {
+    "message": "Queued until back online: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "Protected folders kept: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "Could not load the settings. Reload this page to try again."
+  },
+  "notifyNothing": {
+    "message": "Nothing is set up to sweep yet. Choose accounts or folders in the settings."
   }
 }

@@ -334,5 +334,39 @@
   },
   "importPartial": {
     "message": "Importado, pero se omitieron $1 configuración(es) — detalles en la consola."
+  },
+  "notifyBusy": {
+    "message": "Ya hay una limpieza en curso. Inténtalo de nuevo cuando termine."
+  },
+  "permanentHint": {
+    "message": "El vaciado es permanente. Vaciar Spam también elimina las subcarpetas que contiene."
+  },
+  "saveError": {
+    "message": "No se pudo guardar el cambio. Recarga la página para ver lo que está guardado."
+  },
+  "loadError": {
+    "message": "No se pudieron cargar las cuentas. Recarga la página para volver a intentarlo."
+  },
+  "notifyQueued": {
+    "message": "En cola hasta volver a estar en línea: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifySkipped": {
+    "message": "Carpetas protegidas conservadas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsLoadError": {
+    "message": "No se pudo cargar la configuración. Vuelva a cargar esta página para intentarlo de nuevo."
+  },
+  "notifyNothing": {
+    "message": "Aún no hay nada configurado para limpiar. Elija cuentas o carpetas en la configuración."
   }
 }
