@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-12-13)
+
+- The Diagnostics report wraps long lines instead of scrolling sideways
+  (contributed by DenB10).
+- Long unbroken text in the Diagnostics report, such as folder URLs, wraps
+  too.
+
 ## 1.0.1 (2026-11-30)
 
 ### Scheduler and settings
