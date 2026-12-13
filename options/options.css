@@ -286,7 +286,7 @@ select[multiple] option {
   font-family: monospace;
   font-size: 0.78rem;
   line-height: 1.45;
-  white-space: pre;
+  white-space: pre-wrap;
   overflow: auto;
   max-height: 340px;
   margin: 0.5em 0 0;
